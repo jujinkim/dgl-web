@@ -52,10 +52,10 @@ const t = content[language];
     </a>
     <StarCount count={stars} language={language} />
     <a class="back-link" href="https://ggak.life">
-      back to ggak.life <Icon name="external" size={14} />
+      ggak.life <Icon name="external" size={14} />
     </a>
     <a class="back-link" href="https://cozelsil.com">
-      back to cozelsil.com <Icon name="external" size={14} />
+      cozelsil.com <Icon name="external" size={14} />
     </a>
   </nav>
 </header>
@@ -86,18 +86,34 @@ const t = content[language];
       const atBottom =
         scrollY > 0 &&
         scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+      // A short final section can leave the requested anchor below the header
+      // even at maximum scroll. Preserve that visible destination on a switch.
+      const anchoredSection = sections.find(
+        (section) => `#${section.id}` === location.hash,
+      );
       const current = atBottom
-        ? sections.at(-1)
+        ? anchoredSection &&
+          anchoredSection.getBoundingClientRect().top >=
+            (header?.offsetHeight ?? 0)
+          ? anchoredSection
+          : sections.at(-1)
         : sections
             .filter(
               (section) =>
                 section.getBoundingClientRect().top <= readingLine + 2,
             )
             .at(-1);
-      switchLink.href = `${destination}${current ? `#${current.id}` : ''}`;
+      const id =
+        current?.id === 'get-app' && location.hash === '#intro'
+          ? 'intro'
+          : current?.id;
+      switchLink.href = `${destination}${id ? `#${id}` : ''}`;
       scheduled = false;
     };
-    if (sections.some((section) => `#${section.id}` === location.hash))
+    if (
+      location.hash === '#intro' ||
+      sections.some((section) => `#${section.id}` === location.hash)
+    )
       switchLink.href = `${destination}${location.hash}`;
     addEventListener(
       'scroll',

@@ -6,206 +6,166 @@ import { getStarSnapshot } from '../lib/stars';
 import Header from './Header.astro';
 import Icon from './Icon.astro';
 import AppPreview from './AppPreview.astro';
+
 interface Props {
   language: Language;
 }
 const { language } = Astro.props;
 const t = content[language];
 const stars = await getStarSnapshot();
-const stepIcons = ['terminal', 'server'];
 const downloadIcons = { apple: 'store', google: 'play', desktop: 'desktop' };
 ---
 
 <Base language={language} title={t.title} description={t.description}>
   <Header language={language} stars={stars} />
   <main id="main">
-    <section
-      id="get-app"
-      class="get-app-section container"
-      aria-labelledby="get-app-title"
-    >
-      <div class="download-heading">
-        <h1 id="get-app-title">
-          {t.getApp.title}{' '}
-          <span class="app-abbreviation">/ {site.abbreviation}</span>
-        </h1>
-        <span class="development-badge">
-          <span class="status-dot amber"></span>
-          {t.getApp.status}
-        </span>
-      </div>
-      <p class="workflow-stack">{t.workflowStack}</p>
-      <div class="download-buttons" aria-describedby="download-notice">
-        {downloads.map((download) =>
-          download.available && download.destination ? (
-            <a
-              class="download-button"
-              href={download.destination}
-              data-download={download.id}
-            >
-              <Icon name={downloadIcons[download.id]} size={26} />
-              <strong>{download.label}</strong>
-              <span aria-hidden="true">↗</span>
-            </a>
-          ) : (
-            <button
-              class="download-button"
-              type="button"
-              disabled={!download.available}
-              aria-describedby="download-notice"
-              data-download={download.id}
-            >
-              <Icon name={downloadIcons[download.id]} size={26} />
-              <span>
-                <strong>{download.label}</strong>
-                <span>{t.getApp.unavailable}</span>
-              </span>
-              <span class="download-dash" aria-hidden="true">
-                —
-              </span>
-            </button>
-          ),
+    <section id="get-app" class="hero container" aria-labelledby="hero-title">
+      <div class="hero-copy" id="intro">
+        <h1 id="hero-title">{site.appName}</h1>
+        <p>{t.hero}</p>
+        {downloads.map(
+          (download) =>
+            download.available &&
+            download.destination && (
+              <a
+                class="button primary"
+                href={download.destination}
+                data-download={download.id}
+              >
+                <Icon name={downloadIcons[download.id]} size={20} />
+                {download.label}
+              </a>
+            ),
         )}
-      </div>
-    </section>
-    <section id="intro" class="hero container" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="name-expansion">{site.expansion}</p>
-        <h2 id="hero-title" class="hero-title">
-          {t.hero.title}
-          <br />
-          <span class="accent">{t.hero.emphasis}</span>
-        </h2>
-        <p class="hero-body">{t.hero.body}</p>
-        <div class="hero-actions">
-          <a class="button primary" href="#get-app">
-            {t.hero.getApp}
-            <Icon name="arrow" size={18} />
-          </a>
-          <a class="button secondary" href={site.repository}>
-            <Icon name="github" size={18} />
-            {t.hero.github}
-            <Icon name="external" size={17} />
-          </a>
-        </div>
-        <p class="development-note">
-          <span class="status-label">
-            <span class="status-dot amber"></span>
-            {t.hero.status}
-          </span>
-          <span>{t.hero.note}</span>
-        </p>
       </div>
       <AppPreview language={language} />
     </section>
     <nav class="section-nav container" aria-label={t.nav.label}>
-      <span class="nav-prefix" aria-hidden="true">
-        ~/dgl
-      </span>
-      <a href="#get-app">{t.nav.getApp}</a>
-      <span aria-hidden="true">/</span>
-      <a href="#workflow">{t.nav.workflow}</a>
-      <span aria-hidden="true">/</span>
-      <a href="#features">{t.nav.features}</a>
-      <span aria-hidden="true">/</span>
-      <a href="#faq">{t.nav.faq}</a>
+      <a href="#get-app">{t.nav.download}</a>
+      <a href="#features">{t.features.title}</a>
+      <a href="#workflow">{t.workflow.title}</a>
+      <a href="#faq">FAQ</a>
     </nav>
     <section
-      id="workflow"
-      class="section container"
-      aria-labelledby="workflow-title"
-    >
-      <div class="section-heading">
-        <p class="eyebrow">{t.workflow.eyebrow}</p>
-        <h2 id="workflow-title">{t.workflow.title}</h2>
-        <p class="section-intro">{t.workflow.body}</p>
-      </div>
-      <ul class="connection-flow" role="list">
-        {t.workflow.steps.map((step, i) => (
-          <li class="flow-step">
-            <div class="flow-top">
-              <span class="flow-icon">
-                <Icon name={stepIcons[i]} size={24} />
-              </span>
-            </div>
-            <h3>{step.title}</h3>
-            <p>{step.detail}</p>
-          </li>
-        ))}
-      </ul>
-      <p class="workflow-note">
-        <Icon name="terminal" size={18} />
-        <span>{t.workflow.note}</span>
-      </p>
-    </section>
-    <section
       id="features"
-      class="section features-section container"
+      class="section container"
       aria-labelledby="features-title"
     >
-      <div class="section-heading">
-        <p class="eyebrow">{t.features.eyebrow}</p>
-        <h2 id="features-title">{t.features.title}</h2>
-        <p class="section-intro">{t.features.body}</p>
-      </div>
-      <div class="feature-grid">
-        {t.features.items.map((feature, i) => (
-          <article class="feature-card">
-            <div class="feature-top">
-              <Icon name={feature.icon} size={25} />
-              <span class="feature-index" aria-hidden="true">
-                0{i + 1}
-              </span>
-            </div>
-            <h3>{feature.title}</h3>
-            <p>{feature.body}</p>
-            <span class="feature-tag">{feature.tag}</span>
-          </article>
-        ))}
-      </div>
+      <h2 id="features-title">{t.features.title}</h2>
+      <ul class="feature-grid" role="list">
+        <li class="feature-sessions">
+          <h3>
+            <Icon name="tree" />
+            {t.features.sessions}
+          </h3>
+          <img
+            src="/images/tmux-sessions.webp"
+            alt={t.features.sessionsAlt}
+            width="233"
+            height="222"
+            loading="lazy"
+          />
+        </li>
+        <li class="feature-keys">
+          <h3>
+            <Icon name="keyboard" />
+            {t.features.keys}
+          </h3>
+          <img
+            src="/images/android-keys.webp"
+            alt={t.features.keysAlt}
+            width="702"
+            height="118"
+            loading="lazy"
+          />
+        </li>
+        <li>
+          <h3>
+            <Icon name="server" />
+            {t.features.hosts}
+          </h3>
+        </li>
+        <li>
+          <h3>
+            <Icon name="layout" />
+            {t.features.split}
+          </h3>
+        </li>
+        <li>
+          <h3>
+            <Icon name="activity" />
+            {t.features.alerts}
+          </h3>
+        </li>
+      </ul>
+    </section>
+    <section
+      id="workflow"
+      class="section info-section container"
+      aria-labelledby="workflow-title"
+    >
+      <h2 id="workflow-title">{t.workflow.title}</h2>
+      <p>{t.workflow.body}</p>
     </section>
     <section
       id="faq"
-      class="section faq-section container"
+      class="section info-section container"
       aria-labelledby="faq-title"
     >
-      <div class="section-heading">
-        <p class="eyebrow">{t.faq.eyebrow}</p>
-        <h2 id="faq-title">{t.faq.title}</h2>
-        <p class="source-note">
-          <a href={`${site.repository}#readme`}>{t.faq.source} ↗</a>
-          <br />
-          {t.faq.reviewed}:{' '}
-          <time datetime={site.contentReviewed}>{site.contentReviewed}</time>
-        </p>
+      <div>
+        <h2 id="faq-title">FAQ</h2>
+        <a class="docs-link" href={`${site.repository}#readme`}>
+          {t.faq.docs}
+          <Icon name="external" size={16} />
+        </a>
       </div>
       <div class="faq-list">
-        {t.faq.items.map((item) => (
-          <details>
-            <summary>
-              {item.question}
-              <span aria-hidden="true" class="faq-plus">
-                +
-              </span>
-            </summary>
-            <p id={item.id}>{item.answer}</p>
-          </details>
-        ))}
+        <details>
+          <summary>
+            {t.faq.persistence}
+            <span aria-hidden="true" class="faq-plus">
+              +
+            </span>
+          </summary>
+          <p>{t.faq.answer}</p>
+        </details>
+        <details>
+          <summary>
+            {t.faq.platforms}
+            <span aria-hidden="true" class="faq-plus">
+              +
+            </span>
+          </summary>
+          <ul id="download-notice" role="list">
+            {downloads.map((download) => (
+              <li>
+                {download.available && download.destination ? (
+                  <a href={download.destination}>
+                    {download.id === 'google' ? 'Android · ' : ''}
+                    {download.label}
+                  </a>
+                ) : (
+                  <button type="button" data-download={download.id} disabled>
+                    {download.label} · {t.faq.unavailable}
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </details>
       </div>
     </section>
   </main>
   <footer class="site-footer container">
     <div>
       <a class="brand footer-brand" href="#main">
-        <Icon name="terminal" size={20} />
+        <Icon name="terminal" />
         {site.name}
       </a>
-      <p>
-        {site.expansion} <span aria-hidden="true">/</span> {t.footer.note}
-      </p>
+      <p class="name-expansion">{site.expansion}</p>
     </div>
     <a class="back-to-top" href="#main">
-      {t.footer.top}
+      {t.top}
     </a>
   </footer>
 </Base>

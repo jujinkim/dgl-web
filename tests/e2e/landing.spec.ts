@@ -16,12 +16,9 @@ for (const [language, path] of [
     await expect(page.locator('h1')).toContainText('DaGaLi Client');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('.name-expansion')).toHaveText('dDal gGak Life');
-    await expect(page.locator('.preview figcaption')).toContainText(
-      language === 'en' ? 'DaGaLi Client desktop app' : '데스크톱 앱 화면',
-    );
-    await expect(page.locator('.connection-flow li')).toHaveCount(2);
-    await expect(page.locator('.feature-card')).toHaveCount(5);
-    await expect(page.locator('.faq-list details')).toHaveCount(5);
+    await expect(page.locator('.feature-grid li')).toHaveCount(5);
+    await expect(page.locator('.feature-grid img')).toHaveCount(2);
+    await expect(page.locator('.faq-list details')).toHaveCount(2);
     const links = await page
       .locator('.header-resources a')
       .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
@@ -63,6 +60,14 @@ for (const [language, path] of [
       'href',
       'https://play.google.com/store/apps/details?id=kim.jujin.dglc',
     );
+    await page.locator('.faq-list summary').last().click();
+    await expect(page.locator('#download-notice a')).toHaveAttribute(
+      'href',
+      (await page
+        .locator('[data-download="google"]')
+        .getAttribute('href')) as string,
+    );
+    await page.locator('#download-notice a').focus();
     const before = page.url();
     const external: string[] = [];
     page.on('request', (request) => {
@@ -85,7 +90,7 @@ for (const [language, path] of [
       expect(page.url()).toBe(before);
     }
     expect(external).toEqual([]);
-    await page.locator('.hero-actions a[href="#get-app"]').focus();
+    await page.locator('[data-download="google"]').focus();
     for (let i = 0; i < 20; i++) {
       await page.keyboard.press('Tab');
       expect(
@@ -120,6 +125,28 @@ for (const [language, path] of [
     await expect(page).toHaveURL(
       new RegExp(`${path.replaceAll('/', '\\/')}#get-app$`),
     );
+  });
+
+  test(`${language}: merged intro and short guide keep their deep links`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const other = language === 'en' ? '/ko/' : '/';
+    for (const hash of ['#intro', '#workflow']) {
+      await page.goto(path);
+      await page.evaluate((id) => {
+        location.hash = id;
+      }, hash);
+      await expect(page.locator(hash)).toBeInViewport();
+      await expect(page.locator('[data-language-switch]')).toHaveAttribute(
+        'href',
+        other + hash,
+      );
+      await page.locator('[data-language-switch]').click();
+      await expect(page).toHaveURL(
+        (url) => url.pathname === other && url.hash === hash,
+      );
+    }
   });
 
   test(`${language}: keyboard skip link, visible focus and native FAQ`, async ({
@@ -182,7 +209,7 @@ for (const [language, path] of [
     const page = await context.newPage();
     await page.goto(path);
     await expect(page.locator('h1')).toContainText('DaGaLi Client');
-    await page.locator('.hero-actions a[href="#get-app"]').click();
+    await page.locator('.section-nav a[href="#get-app"]').click();
     await expect(page).toHaveURL(/#get-app$/);
     for (const button of await page.locator('[data-download]:disabled').all())
       await expect(button).toBeDisabled();
@@ -196,31 +223,49 @@ for (const [language, path] of [
     await context.close();
   });
 
-  test(`${language}: reduced motion is static; normal motion runs once`, async ({
+  test(`${language}: responsive hero image, download link and copy budget`, async ({
     page,
   }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
-    await page.goto(path);
-    for (const selector of ['.flow-icon', '.app-screenshot']) {
+    for (const [width, height] of [
+      [360, 800],
+      [1440, 900],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      const img = page.locator('.app-screenshot');
+      const mobile = width === 360;
+      await expect(page.locator('[data-download="google"]')).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(img).toBeInViewport({ ratio: 1 });
+      await expect(img).toHaveAccessibleName(mobile ? /Android/ : /Codex/);
+      const source = await img.evaluate(async (el: HTMLImageElement) => {
+        await el.decode();
+        return new URL(el.currentSrc).pathname;
+      });
+      expect(source).toBe(
+        mobile
+          ? '/images/dagali-android.webp'
+          : '/images/dagali-client-desktop.png',
+      );
+      if (mobile) {
+        const text = await page.locator('main').innerText();
+        expect(text.replace(/\s/g, '').length).toBeLessThanOrEqual(
+          language === 'en' ? 968 : 543,
+        );
+      } else {
+        expect((await img.boundingBox())!.width).toBeGreaterThan(700);
+      }
+      expect(
+        await img.evaluate((el) => getComputedStyle(el).animationName),
+      ).toBe('none');
       expect(
         await page
-          .locator(selector)
-          .first()
-          .evaluate((el) => getComputedStyle(el).animationName),
-      ).toBe('none');
+          .locator('html')
+          .evaluate((el) => getComputedStyle(el).scrollBehavior),
+      ).toBe('auto');
     }
-    expect(
-      await page
-        .locator('html')
-        .evaluate((el) => getComputedStyle(el).scrollBehavior),
-    ).toBe('auto');
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    expect(
-      await page
-        .locator('.flow-icon')
-        .first()
-        .evaluate((el) => getComputedStyle(el).animationIterationCount),
-    ).toBe('1');
   });
 
   test(`${language}: no third-party browser requests or storage`, async ({
@@ -274,7 +319,9 @@ for (const [language, path] of [
         await page.evaluate(() => document.documentElement.scrollWidth),
       ).toBeLessThanOrEqual(width);
       const outside = await page
-        .locator('a, button, summary, h1, h2, .feature-card, .app-screenshot')
+        .locator(
+          'a, button, summary, h1, h2, .feature-grid li, .app-screenshot',
+        )
         .evaluateAll((els) =>
           els
             .filter((el) => {

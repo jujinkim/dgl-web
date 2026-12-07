@@ -3,312 +3,111 @@ import type { Language } from './site';
 interface Content {
   title: string;
   description: string;
-  workflowStack: string;
-  nav: {
-    label: string;
-    workflow: string;
-    features: string;
-    getApp: string;
-    faq: string;
-    language: string;
-    stars: string;
-  };
-  hero: {
-    title: string;
-    emphasis: string;
-    body: string;
-    github: string;
-    getApp: string;
-    status: string;
-    note: string;
-  };
-  preview: {
-    label: string;
-    caption: string;
-    alt: string;
-    footer: string;
-  };
-  workflow: {
-    eyebrow: string;
-    title: string;
-    body: string;
-    steps: { title: string; detail: string }[];
-    note: string;
-  };
+  nav: { label: string; language: string; stars: string; download: string };
+  hero: string;
+  preview: { android: string; desktop: string };
   features: {
-    eyebrow: string;
     title: string;
-    body: string;
-    items: { icon: string; title: string; body: string; tag: string }[];
+    sessions: string;
+    keys: string;
+    hosts: string;
+    split: string;
+    alerts: string;
+    sessionsAlt: string;
+    keysAlt: string;
   };
-  getApp: {
-    title: string;
-    status: string;
-    unavailable: string;
-  };
+  workflow: { title: string; body: string };
   faq: {
-    eyebrow: string;
-    title: string;
-    items: { id?: string; question: string; answer: string }[];
-    source: string;
-    reviewed: string;
+    persistence: string;
+    answer: string;
+    platforms: string;
+    unavailable: string;
+    docs: string;
   };
-  footer: { note: string; top: string };
+  top: string;
 }
 
 export const content: Record<Language, Content> = {
   en: {
     title: 'DaGaLi Client — tmux session manager',
     description:
-      'DaGaLi Client (DGL) is a development-stage tmux wrapper for session reconnection and management. Keep using standard tmux, with SSH for remote access.',
-    workflowStack: 'tmux wrapper · session manager',
+      'Connect over SSH and manage tmux sessions with DaGaLi Client.',
     nav: {
       label: 'On this page',
-      workflow: 'Quick start',
-      features: 'Features',
-      getApp: 'Get App',
-      faq: 'FAQ',
       language: 'Language',
-      stars: 'GitHub stars. Snapshot at build time; not a live count.',
+      stars: 'GitHub stars at build time',
+      download: 'Download',
     },
-    hero: {
-      title: 'Step away.',
-      emphasis: 'Keep your place.',
-      body: 'Let DGL handle SSH reconnection and tmux reattachment, so you can pick up where you left off.',
-      github: 'Explore on GitHub',
-      getApp: 'Get App',
-      status: 'In development',
-      note: 'Work continues while the machine, tmux session and processes stay running. Downloads are not available yet.',
-    },
+    hero: 'Connect over SSH and manage your tmux sessions.',
     preview: {
-      label: 'APP SCREENSHOT',
-      caption:
-        'DaGaLi Client desktop app with a session list and side-by-side terminals.',
-      alt: 'DaGaLi Client desktop app showing tmux sessions in the sidebar and Codex and Claude Code terminals side by side.',
-      footer: 'Standard tmux · local terminal or remote SSH',
-    },
-    workflow: {
-      eyebrow: '01 / QUICK START',
-      title: 'tmux is all you need.',
-      body: 'If your server can run tmux, it is ready for DGL.',
-      steps: [
-        {
-          title: 'Already using tmux?',
-          detail: 'Connect with DGL. No extra server setup needed.',
-        },
-        {
-          title: 'No tmux yet?',
-          detail: 'Install tmux on your server, then connect with DGL.',
-        },
-      ],
-      note: 'Run your work inside tmux. Reconnect while your server, session and processes stay running.',
+      android:
+        'A terminal above the Android shortcut keys for Ctrl, Tab and Esc.',
+      desktop:
+        'The tmux session sidebar beside two terminals running Codex and Claude Code.',
     },
     features: {
-      eyebrow: '02 / LESS FRICTION',
-      title: 'Keep the CLI. Simplify the way in.',
-      body: 'Find tmux sessions, navigate windows and panes, and reconnect when you return. Features below are implemented in the development candidate; platform verification varies.',
-      items: [
-        {
-          icon: 'tree',
-          title: 'tmux navigation and reconnection',
-          body: 'Browse a session → window → pane tree and reconnect to your work. Select a target, split a tmux pane, or move focus without remembering every command.',
-          tag: 'TMUX NAVIGATION',
-        },
-        {
-          icon: 'server',
-          title: 'SSH when you need remote access',
-          body: 'Save SSH hosts, aliases and favorites for remote work. Recent connections and independent tabs keep your remote machines within reach.',
-          tag: 'REMOTE ACCESS',
-        },
-        {
-          icon: 'layout',
-          title: 'Room for parallel work',
-          body: 'Arrange desktop tab groups side by side or top to bottom. Resize and move tabs as your workspace changes.',
-          tag: 'DESKTOP WORKSPACE',
-        },
-        {
-          icon: 'keyboard',
-          title: 'Small screen, useful keys',
-          body: 'Android input helpers put Esc, Tab and other shortcuts in reach. Compose multilingual or multiline text before sending it.',
-          tag: 'ANDROID INPUT',
-        },
-        {
-          icon: 'activity',
-          title: 'A little more context',
-          body: 'Optional agent hooks surface observed events and help you jump to a pane. An event is not proof of current waiting or task success; CLI coverage varies.',
-          tag: 'OPTIONAL AGENT INTEGRATION',
-        },
-      ],
+      title: 'Features',
+      sessions: 'Browse and reattach to tmux sessions',
+      keys: 'Android shortcut keys',
+      hosts: 'SSH host management',
+      split: 'Split desktop terminals',
+      alerts: 'Optional agent notifications',
+      sessionsAlt:
+        'Four named tmux sessions in the sidebar, each with its own window and pane count.',
+      keysAlt: 'Two rows of shortcuts, including Ctrl, Tab, Esc and Enter.',
     },
-    getApp: {
-      title: 'DaGaLi Client',
-      status: 'IN DEVELOPMENT',
-      unavailable: 'Not available yet',
+    workflow: {
+      title: 'Quick start',
+      body: 'Already using tmux on your server? Connect with your existing SSH account. Otherwise, install tmux first.',
     },
     faq: {
-      eyebrow: '03 / GOOD TO KNOW',
-      title: 'Before you start.',
-      items: [
-        {
-          question: 'What do I need on my server?',
-          answer:
-            'If you already use tmux, no extra installation or setup is needed. Otherwise, install tmux on your server. DGL connects using your existing SSH account.',
-        },
-        {
-          question: 'What does DaGaLi Client add to tmux?',
-          answer:
-            'tmux provides the sessions, windows, panes and persistent work environment. DaGaLi Client is a wrapper that helps you navigate, reconnect to and manage those sessions. You can also attach to the same sessions directly from a local terminal. The machine, tmux session and processes must stay alive: a restart, deleted session or terminated process can end the work. An ordinary shell alone does not offer the same persistence.',
-        },
-        {
-          id: 'download-notice',
-          question: 'Where can I download DaGaLi Client?',
-          answer:
-            'Get the Android app on Google Play. Apple App Store and Desktop downloads are not available yet. Their store listings and release timing are unconfirmed. The Apple button does not confirm iOS support or release. Desktop is planned to point to GitHub Releases when a release is ready; no numeric Apple App Store ID has been assigned. Follow the repository for current progress.',
-        },
-        {
-          question: 'What is the platform status?',
-          answer:
-            'According to the Client repository: Android 14–16 has emulator-based checks; physical-device acceptance remains pending. macOS ARM64 build and core SSH/tmux checks passed, while actual GUI and Keychain acceptance remain pending. Windows x64 has build and ZIP packaging paths, with native build and device checks pending. Linux is a later target with no current execution or distribution path. iOS support and release are unconfirmed. These are upstream-reported development results, not release certification.',
-        },
-        {
-          question: 'Does this website connect to my server?',
-          answer:
-            'This is an introduction to DaGaLi Client. It has no web SSH terminal, account system or hosted AI service. It does not ask for SSH credentials. No visitor analytics, advertising or payments are included.',
-        },
-      ],
-      source: 'Read the Client documentation',
-      reviewed: 'Content reviewed',
+      persistence: 'Does my work survive a disconnect?',
+      answer:
+        'Yes, while the server, tmux session and processes inside it keep running. Reconnect and open the same session.',
+      platforms: 'Where can I download the app?',
+      unavailable: 'Unavailable',
+      docs: 'Client documentation',
     },
-    footer: {
-      note: 'A small wrapper for your tmux workflow.',
-      top: 'Back to top ↑',
-    },
+    top: 'Back to top ↑',
   },
   ko: {
     title: 'DaGaLi Client — tmux 세션 관리자',
-    description:
-      'tmux 세션 재연결과 관리를 돕는 개발 중인 래퍼, DaGaLi Client(DGL). 표준 tmux 세션을 로컬 터미널에서도 사용하고, 원격 접속에는 SSH를 활용하세요.',
-    workflowStack: 'tmux 래퍼 · 세션 재연결·관리',
+    description: 'DaGaLi Client로 SSH에 접속하고 tmux 세션을 관리하세요.',
     nav: {
       label: '페이지 탐색',
-      workflow: '사용 가이드',
-      features: '주요 기능',
-      getApp: 'Get App',
-      faq: 'FAQ',
       language: '언어',
-      stars: 'GitHub Star 수. 빌드 시점 기준이며 실시간 수치가 아닙니다.',
+      stars: '빌드 시점의 GitHub Star 수',
+      download: '다운로드',
     },
-    hero: {
-      title: '자리는 바뀌어도,',
-      emphasis: '작업은 이어지게.',
-      body: 'SSH가 끊겨도, 재접속부터 tmux 세션 복귀까지 DGL에 맡기세요. 하던 작업을 그대로 이어가세요.',
-      github: 'GitHub에서 살펴보기',
-      getApp: 'Get App',
-      status: '개발 중',
-      note: '작업을 실행한 컴퓨터와 tmux 세션·프로세스가 살아 있는 동안 작업을 이어갈 수 있습니다. 다운로드는 아직 준비 중입니다.',
-    },
+    hero: 'SSH로 접속하고 tmux 세션을 관리하세요.',
     preview: {
-      label: '실제 앱 화면',
-      caption:
-        '세션 목록과 나란히 배치된 터미널을 보여 주는 DaGaLi Client 데스크톱 앱 화면입니다.',
-      alt: '사이드바의 tmux 세션 목록과 나란히 열린 Codex·Claude Code 터미널을 보여 주는 DaGaLi Client 데스크톱 앱.',
-      footer: '표준 tmux · 로컬 터미널 또는 원격 SSH',
-    },
-    workflow: {
-      eyebrow: '01 / 사용 가이드',
-      title: 'tmux만 있으면 준비 끝.',
-      body: '서버에서 tmux만 쓸 수 있으면 됩니다.',
-      steps: [
-        {
-          title: '이미 tmux를 쓰고 있다면',
-          detail: '서버에서 추가로 할 일은 없습니다. DGL로 연결하세요.',
-        },
-        {
-          title: 'tmux가 없다면',
-          detail: '서버에 tmux만 설치한 뒤 DGL로 연결하세요.',
-        },
-      ],
-      note: '작업은 tmux 안에서 실행하세요. 서버와 tmux 세션·프로세스가 살아 있으면 다시 연결해 이어갈 수 있습니다.',
+      android: '터미널 아래에 Ctrl, Tab, Esc 입력 키가 있는 Android 앱 화면.',
+      desktop:
+        'tmux 세션 목록 옆에 Codex와 Claude Code 터미널을 나란히 연 화면.',
     },
     features: {
-      eyebrow: '02 / 주요 기능',
-      title: 'CLI는 그대로. 진입은 더 편하게.',
-      body: 'tmux 세션을 찾고, 창·패널을 전환하고, 다시 연결해 작업을 이어가세요. 아래 기능은 개발용 후보에 구현되어 있으며, 플랫폼별 실제 검증 범위는 다릅니다.',
-      items: [
-        {
-          icon: 'tree',
-          title: 'tmux 세션 탐색과 재연결',
-          body: '세션 → 창 → 패널 트리를 탐색하고 작업에 다시 연결하세요. 명령을 모두 외우지 않아도 대상을 고르고 tmux 패널을 나누거나 포커스를 옮깁니다.',
-          tag: 'TMUX 탐색',
-        },
-        {
-          icon: 'server',
-          title: '원격 접속이 필요할 때는 SSH',
-          body: '원격 작업용 SSH 호스트, 별칭, 즐겨찾기를 저장하세요. 최근 접속과 독립된 여러 연결로 필요한 원격 컴퓨터를 빠르게 찾습니다.',
-          tag: '원격 접속',
-        },
-        {
-          icon: 'layout',
-          title: '나란히 펼치는 작업',
-          body: '데스크톱 탭 그룹을 좌우·상하로 배치하세요. 작업에 맞춰 경계를 조절하고 탭을 옮깁니다.',
-          tag: '데스크톱 분할',
-        },
-        {
-          icon: 'keyboard',
-          title: '작은 화면에도 필요한 키',
-          body: 'Android 입력 보조로 Esc, Tab과 단축키를 가까이. 한글이나 여러 줄 텍스트도 편집한 뒤 전송합니다.',
-          tag: 'ANDROID 입력 보조',
-        },
-        {
-          icon: 'activity',
-          title: '에이전트 소식을 가까이',
-          body: '선택적 훅 연동으로 관측된 사건을 확인하고 해당 패널로 이동하세요. 사건은 현재 대기나 작업 성공의 증거가 아니며, CLI별 연동 범위는 다릅니다.',
-          tag: '선택적 에이전트 연동',
-        },
-      ],
+      title: '주요 기능',
+      sessions: 'tmux 세션 탐색·재연결',
+      keys: 'Android 입력 키',
+      hosts: 'SSH 호스트 관리',
+      split: '데스크톱 화면 분할',
+      alerts: '에이전트 알림 옵션',
+      sessionsAlt:
+        '사이드바에 세션 네 개의 이름과 각 세션의 창, 패널 수가 표시된 모습.',
+      keysAlt: 'Ctrl, Tab, Esc, Enter 등이 두 줄로 배치된 단축키 바.',
     },
-    getApp: {
-      title: 'DaGaLi Client',
-      status: '개발 중',
-      unavailable: '아직 다운로드할 수 없습니다',
+    workflow: {
+      title: '사용 가이드',
+      body: '서버에서 이미 tmux를 쓰고 있다면 기존 SSH 계정으로 연결하세요. 없다면 tmux를 먼저 설치하세요.',
     },
     faq: {
-      eyebrow: '03 / 알아두기',
-      title: '시작하기 전에.',
-      items: [
-        {
-          question: '서버에 무엇을 준비해야 하나요?',
-          answer:
-            '이미 tmux를 쓰고 있다면 추가 설치나 설정은 필요 없습니다. 없다면 서버에 tmux만 설치하세요. DGL은 기존 SSH 계정으로 연결합니다.',
-        },
-        {
-          question: 'DaGaLi Client는 tmux에 무엇을 더하나요?',
-          answer:
-            'tmux가 세션·창·패널과 작업 유지 기능을 제공합니다. DaGaLi Client는 tmux를 감싸 탐색·재연결·관리를 돕는 래퍼입니다. 필요하면 같은 세션을 로컬 터미널에서 직접 사용할 수도 있습니다. 작업을 실행한 컴퓨터와 tmux 세션·프로세스가 살아 있어야 하며, 컴퓨터 재시작·세션 삭제·프로세스 종료로 작업이 끝날 수 있습니다. 일반 셸만으로는 같은 작업 유지를 보장하지 않습니다.',
-        },
-        {
-          id: 'download-notice',
-          question: 'DaGaLi Client는 어디서 받나요?',
-          answer:
-            'Android 앱은 Google Play에서 다운로드할 수 있습니다. Apple App Store·Desktop 다운로드는 아직 제공하지 않습니다. 해당 스토어 등록과 출시 일정은 미정입니다. Apple 버튼은 iOS 지원이나 출시 확정을 뜻하지 않습니다. Desktop은 출시 준비가 끝나면 GitHub Releases로 연결할 예정이며, Apple의 숫자형 App Store ID는 미정입니다. 현재 진행 상황은 저장소에서 확인하세요.',
-        },
-        {
-          question: '플랫폼별 개발 상태는 어떤가요?',
-          answer:
-            'Client 저장소 기준으로 Android 14–16은 에뮬레이터 검증을 진행했으며 물리 기기 인수는 대기입니다. macOS ARM64는 빌드와 코어 SSH/tmux 검사를 통과했지만 실제 GUI·Keychain 인수는 대기입니다. Windows x64는 빌드·ZIP 패키징 경로를 마련했으며 네이티브 빌드·실기 검증은 대기입니다. Linux는 현재 실행·배포 경로가 없는 후속 대상이고, iOS 지원·출시는 미확정입니다. 앱 저장소가 보고한 개발 결과이며 출시 인증을 뜻하지 않습니다.',
-        },
-        {
-          question: '이 웹사이트에서 서버에 연결하나요?',
-          answer:
-            '이곳은 DaGaLi Client 소개 페이지입니다. 웹 SSH 터미널, 회원 계정, 호스팅된 AI 서비스를 제공하지 않으며 SSH 인증 정보를 요청하지 않습니다. 방문 분석, 광고, 결제도 포함하지 않습니다.',
-        },
-      ],
-      source: 'Client 문서 읽기',
-      reviewed: '콘텐츠 검토일',
+      persistence: '연결이 끊겨도 작업이 남나요?',
+      answer:
+        '서버와 tmux 세션, 그 안의 프로세스가 계속 실행 중이면 작업이 남습니다. 다시 연결해 같은 세션을 여세요.',
+      platforms: '어떤 플랫폼에서 받을 수 있나요?',
+      unavailable: '미제공',
+      docs: 'Client 문서',
     },
-    footer: {
-      note: 'tmux 작업을 이어 주는 작은 래퍼.',
-      top: '맨 위로 ↑',
-    },
+    top: '맨 위로 ↑',
   },
 };

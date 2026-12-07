@@ -1,36 +1,40 @@
 ---
 import type { Language } from '../data/site';
 import { content } from '../data/content';
+
 interface Props {
   language: Language;
 }
-const { language } = Astro.props;
-const t = content[language].preview;
+const t = content[Astro.props.language].preview;
 ---
 
-<figure class="preview" aria-labelledby="preview-caption">
-  <div class="preview-label">
-    <span class="small-cross" aria-hidden="true">
-      +
-    </span>
-    {t.label}
-    <span class="preview-number" aria-hidden="true">
-      FIG. 01
-    </span>
+<figure class="preview">
+  <div class="preview-stage">
+    <picture>
+      <source
+        media="(max-width: 640px)"
+        srcset="/images/dagali-android.webp"
+        width="562"
+        height="933"
+      />
+      <img
+        class="app-screenshot"
+        src="/images/dagali-client-desktop.png"
+        width="1280"
+        height="698"
+        alt={t.desktop}
+        aria-labelledby="preview-description"
+        fetchpriority="high"
+        decoding="async"
+      />
+    </picture>
   </div>
-  <img
-    class="app-screenshot"
-    src="/images/dagali-client-desktop.png"
-    alt={t.alt}
-    width="1280"
-    height="698"
-    loading="eager"
-    fetchpriority="high"
-    decoding="async"
-  />
-  <figcaption id="preview-caption">{t.caption}</figcaption>
-  <div class="preview-route" aria-hidden="true">
-    <span class="route-line"></span>
-    {t.footer}
-  </div>
+  <figcaption>
+    <span class="android-only">Android</span>
+    <span class="desktop-only">Desktop</span>
+    <span id="preview-description" class="visually-hidden">
+      <span class="android-only">{t.android}</span>
+      <span class="desktop-only">{t.desktop}</span>
+    </span>
+  </figcaption>
 </figure>
