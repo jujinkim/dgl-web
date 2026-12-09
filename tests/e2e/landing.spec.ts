@@ -48,12 +48,20 @@ for (const [language, path] of [
     expect(errors).toEqual([]);
   });
 
-  test(`${language}: downloads block pointer, programmatic clicks and keyboard focus`, async ({
+  test(`${language}: Google Play and desktop link to downloads, App Store stays disabled`, async ({
     page,
   }) => {
     await page.goto(`${path}#get-app`);
     const buttons = page.locator('[data-download]:disabled');
-    await expect(buttons).toHaveCount(2);
+    await expect(buttons).toHaveCount(1);
+    await expect(buttons).toHaveAttribute('data-download', 'apple');
+    const releases = 'https://github.com/jujinkim/dgl-client/releases/latest';
+    const desktop = page.locator('#get-app').getByRole('link', {
+      name: language === 'ko' ? /데스크톱 다운로드/ : /Desktop download/,
+    });
+    await expect(desktop).toHaveAttribute('href', releases);
+    await expect(desktop).toHaveAccessibleName(/macOS, Linux, Windows/);
+    await expect(desktop.locator('svg')).toHaveCount(3);
     await expect(
       page.getByRole('link', { name: 'Google Play' }),
     ).toHaveAttribute(
@@ -61,13 +69,18 @@ for (const [language, path] of [
       'https://play.google.com/store/apps/details?id=kim.jujin.dglc',
     );
     await page.locator('.faq-list summary').last().click();
-    await expect(page.locator('#download-notice a')).toHaveAttribute(
+    const faq = page.locator('#download-notice');
+    const google = faq.getByRole('link', { name: /Google Play/ });
+    await expect(google).toHaveAttribute(
       'href',
       (await page
         .locator('[data-download="google"]')
         .getAttribute('href')) as string,
     );
-    await page.locator('#download-notice a').focus();
+    await expect(
+      faq.getByRole('link', { name: /macOS, Linux, Windows/ }),
+    ).toHaveAttribute('href', releases);
+    await google.focus();
     const before = page.url();
     const external: string[] = [];
     page.on('request', (request) => {
@@ -236,6 +249,9 @@ for (const [language, path] of [
       const img = page.locator('.app-screenshot');
       const mobile = width === 360;
       await expect(page.locator('[data-download="google"]')).toBeInViewport({
+        ratio: 1,
+      });
+      await expect(page.locator('[data-download="desktop"]')).toBeInViewport({
         ratio: 1,
       });
       await expect(img).toBeInViewport({ ratio: 1 });

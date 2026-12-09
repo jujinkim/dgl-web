@@ -8,13 +8,13 @@ const reply =
   async () =>
     new Response(JSON.stringify(data), { status });
 
-test('Google Play is available while other platforms retain unavailable destinations', () => {
+test('Android uses Google Play and desktop uses the latest GitHub release', () => {
   assert.equal(downloads.length, 3);
   assert.deepEqual(
     downloads
       .filter((download) => download.available)
       .map((download) => download.id),
-    ['google'],
+    ['google', 'desktop'],
   );
   assert.equal(
     downloads.find((download) => download.id === 'apple')?.destination,
@@ -22,7 +22,7 @@ test('Google Play is available while other platforms retain unavailable destinat
   );
   assert.equal(
     downloads.find((download) => download.id === 'desktop')?.destination,
-    `${site.repository}/releases`,
+    `${site.repository}/releases/latest`,
   );
   assert.equal(
     downloads.find((download) => download.id === 'google')?.destination,

@@ -21,11 +21,11 @@ Dependencies are lockfile-pinned. Review upgrades and `npm audit`; avoid forced 
 
 `src/data/site.ts` owns download availability and future destinations:
 
-| Control         | Current state | Preserved destination                                                |
-| --------------- | ------------- | -------------------------------------------------------------------- |
-| Apple App Store | Disabled      | `null`; numeric store ID undecided                                   |
-| Google Play     | Disabled      | Planned package `kim.jujin.dglc` in Play URL; not proof of a listing |
-| Desktop         | Disabled      | `https://github.com/jujinkim/dgl-client/releases`                    |
+| Control         | Current state | Preserved destination                                          |
+| --------------- | ------------- | -------------------------------------------------------------- |
+| Apple App Store | Disabled      | `null`; numeric store ID undecided                             |
+| Google Play     | Enabled       | `https://play.google.com/store/apps/details?id=kim.jujin.dglc` |
+| Desktop         | Enabled       | `https://github.com/jujinkim/dgl-client/releases/latest`       |
 
 Before enabling anything, confirm public release artifacts/listings and actual supported platforms with the operator. Update configuration, localized status copy, platform FAQ, review date, rendered control behavior and related tests together. An available download should render a link with the verified destination. Existing disabled-control tests intentionally fail when availability changes; update them to test the approved release behavior. Never infer iOS support or invent an Apple ID. Never claim that ordinary SSH shells preserve running work after disconnect.
 

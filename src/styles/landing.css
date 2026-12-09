@@ -140,6 +140,16 @@
 .hero .primary {
   padding-inline: 1.25rem;
 }
+.download-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.download-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2rem;
+}
 .preview {
   margin: 0;
   min-width: 0;

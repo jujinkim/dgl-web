@@ -13,7 +13,12 @@ interface Props {
 const { language } = Astro.props;
 const t = content[language];
 const stars = await getStarSnapshot();
-const downloadIcons = { apple: 'store', google: 'play', desktop: 'desktop' };
+const downloadIcons = {
+  apple: ['store'],
+  google: ['play'],
+  desktop: ['macos', 'linux', 'windows'],
+};
+const desktopPlatforms = 'macOS, Linux, Windows';
 ---
 
 <Base language={language} title={t.title} description={t.description}>
@@ -23,20 +28,29 @@ const downloadIcons = { apple: 'store', google: 'play', desktop: 'desktop' };
       <div class="hero-copy" id="intro">
         <h1 id="hero-title">{site.appName}</h1>
         <p>{t.hero}</p>
-        {downloads.map(
-          (download) =>
-            download.available &&
-            download.destination && (
-              <a
-                class="button primary"
-                href={download.destination}
-                data-download={download.id}
-              >
-                <Icon name={downloadIcons[download.id]} size={20} />
-                {download.label}
-              </a>
-            ),
-        )}
+        <div class="download-actions">
+          {downloads.map(
+            (download) =>
+              download.available &&
+              download.destination && (
+                <a
+                  class="button primary"
+                  href={download.destination}
+                  data-download={download.id}
+                >
+                  <span class="download-icons" aria-hidden="true">
+                    {downloadIcons[download.id].map((name) => (
+                      <Icon name={name} size={18} />
+                    ))}
+                  </span>
+                  {download.label[language]}
+                  {download.id === 'desktop' && (
+                    <span class="visually-hidden">({desktopPlatforms})</span>
+                  )}
+                </a>
+              ),
+          )}
+        </div>
       </div>
       <AppPreview language={language} />
     </section>
@@ -142,11 +156,12 @@ const downloadIcons = { apple: 'store', google: 'play', desktop: 'desktop' };
                 {download.available && download.destination ? (
                   <a href={download.destination}>
                     {download.id === 'google' ? 'Android · ' : ''}
-                    {download.label}
+                    {download.label[language]}
+                    {download.id === 'desktop' && ` · ${desktopPlatforms}`}
                   </a>
                 ) : (
                   <button type="button" data-download={download.id} disabled>
-                    {download.label} · {t.faq.unavailable}
+                    {download.label[language]} · {t.faq.unavailable}
                   </button>
                 )}
               </li>

@@ -6,7 +6,7 @@ tmux를 감싸 세션 재연결·관리를 돕는 앱과 개발 상태를 안내
 
 - 영어 `/`, 한국어 `/ko/`. 언어 전환은 명시적이며 JavaScript가 켜져 있으면 읽던 섹션을 유지합니다.
 - Astro 정적 사이트, 시스템 글꼴, CSS 효과와 작은 언어 전환 스크립트.
-- Android는 Google Play에서 다운로드할 수 있습니다. Apple App Store·Desktop의 미제공 상태는 FAQ에 표시합니다. 다운로드 설정은 `src/data/site.ts`에서 관리합니다.
+- Android는 Google Play에서, macOS·Linux·Windows는 데스크톱 다운로드 버튼을 통해 GitHub Releases에서 받을 수 있습니다. 다운로드 설정은 `src/data/site.ts`에서 관리합니다.
 - GitHub Star 수는 빌드 시 공개 API 조회. `0`도 표시하며 오류·1.8초 시간 초과 시 숫자 링크만 생략합니다. 브라우저에서는 API를 호출하지 않습니다.
 - 백엔드·회원가입·웹 SSH·자격 증명 수집·분석·광고·결제 없음.
 
