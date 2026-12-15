@@ -18,7 +18,7 @@ for (const [language, path] of [
     await expect(page.locator('.name-expansion')).toHaveText('dDal gGak Life');
     await expect(page.locator('.feature-grid li')).toHaveCount(5);
     await expect(page.locator('.feature-grid img')).toHaveCount(2);
-    await expect(page.locator('.faq-list details')).toHaveCount(2);
+    await expect(page.locator('.faq-list details')).toHaveCount(3);
     const links = await page
       .locator('.header-resources a')
       .evaluateAll((els) => els.map((el) => el.getAttribute('href')));

@@ -18,6 +18,8 @@ interface Content {
   };
   workflow: { title: string; body: string };
   faq: {
+    audience: string;
+    audienceAnswer: string;
     persistence: string;
     answer: string;
     platforms: string;
@@ -31,14 +33,14 @@ export const content: Record<Language, Content> = {
   en: {
     title: 'DaGaLi Client — tmux session manager',
     description:
-      'Connect over SSH and manage tmux sessions with DaGaLi Client.',
+      'DaGaLi Client is a lightweight way to manage tmux sessions over SSH, made for vibe coders who keep things simple.',
     nav: {
       label: 'On this page',
       language: 'Language',
       stars: 'GitHub stars at build time',
       download: 'Download',
     },
-    hero: 'Connect over SSH and manage your tmux sessions.',
+    hero: 'A simple SSH and tmux session manager for light vibe coding.',
     preview: {
       android:
         'A terminal above the Android shortcut keys for Ctrl, Tab and Esc.',
@@ -61,6 +63,9 @@ export const content: Record<Language, Content> = {
       body: 'Already using tmux on your server? Connect with your existing SSH account. Otherwise, install tmux first.',
     },
     faq: {
+      audience: 'Who is it for?',
+      audienceAnswer:
+        'Vibe coders who run a few AI coding agents in tmux and want to check in from their phone or desktop. If you need heavy orchestration, such as many agents, task queues or automated pipelines, a dedicated orchestration tool with more features will serve you better.',
       persistence: 'Does my work survive a disconnect?',
       answer:
         'Yes, while the server, tmux session and processes inside it keep running. Reconnect and open the same session.',
@@ -72,14 +77,15 @@ export const content: Record<Language, Content> = {
   },
   ko: {
     title: 'DaGaLi Client — tmux 세션 관리자',
-    description: 'DaGaLi Client로 SSH에 접속하고 tmux 세션을 관리하세요.',
+    description:
+      'DaGaLi Client는 SSH로 tmux 세션을 가볍게 관리하는 앱입니다. 단순하게 쓰고 싶은 바이브 코더를 위해 만들었습니다.',
     nav: {
       label: '페이지 탐색',
       language: '언어',
       stars: '빌드 시점의 GitHub Star 수',
       download: '다운로드',
     },
-    hero: 'SSH로 접속하고 tmux 세션을 관리하세요.',
+    hero: '가벼운 바이브 코딩을 위한 SSH·tmux 세션 관리자.',
     preview: {
       android: '터미널 아래에 Ctrl, Tab, Esc 입력 키가 있는 Android 앱 화면.',
       desktop:
@@ -101,6 +107,9 @@ export const content: Record<Language, Content> = {
       body: '서버에서 이미 tmux를 쓰고 있다면 기존 SSH 계정으로 연결하세요. 없다면 tmux를 먼저 설치하세요.',
     },
     faq: {
+      audience: '누구를 위한 앱인가요?',
+      audienceAnswer:
+        'tmux에서 AI 코딩 에이전트 몇 개를 돌리고, 폰이나 데스크톱에서 가볍게 확인하고 싶은 바이브 코더를 위한 앱입니다. 에이전트를 많이 돌리거나 작업 큐, 자동화 파이프라인 같은 무거운 오케스트레이션이 필요하다면 기능이 더 많은 전용 오케스트레이션 도구를 쓰는 편이 낫습니다.',
       persistence: '연결이 끊겨도 작업이 남나요?',
       answer:
         '서버와 tmux 세션, 그 안의 프로세스가 계속 실행 중이면 작업이 남습니다. 다시 연결해 같은 세션을 여세요.',
