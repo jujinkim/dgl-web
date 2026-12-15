@@ -31,7 +31,7 @@ interface Content {
 
 export const content: Record<Language, Content> = {
   en: {
-    title: 'DaGaLi Client — tmux session manager',
+    title: 'DaGaLi Client — tmux for light vibe coders',
     description:
       'DaGaLi Client is a lightweight way to manage tmux sessions over SSH, made for vibe coders who keep things simple.',
     nav: {
@@ -40,7 +40,7 @@ export const content: Record<Language, Content> = {
       stars: 'GitHub stars at build time',
       download: 'Download',
     },
-    hero: 'A simple SSH and tmux session manager for light vibe coding.',
+    hero: 'tmux over SSH, made simple for light vibe coders.',
     preview: {
       android:
         'A terminal above the Android shortcut keys for Ctrl, Tab and Esc.',
@@ -76,7 +76,7 @@ export const content: Record<Language, Content> = {
     top: 'Back to top ↑',
   },
   ko: {
-    title: 'DaGaLi Client — tmux 세션 관리자',
+    title: 'DaGaLi Client — 가볍게 바이브 코딩하는 사람을 위한 tmux',
     description:
       'DaGaLi Client는 SSH로 tmux 세션을 가볍게 관리하는 앱입니다. 단순하게 쓰고 싶은 바이브 코더를 위해 만들었습니다.',
     nav: {
@@ -85,7 +85,7 @@ export const content: Record<Language, Content> = {
       stars: '빌드 시점의 GitHub Star 수',
       download: '다운로드',
     },
-    hero: '가벼운 바이브 코딩을 위한 SSH·tmux 세션 관리자.',
+    hero: '가볍게 바이브 코딩하는 사람을 위한, 쉬운 SSH·tmux.',
     preview: {
       android: '터미널 아래에 Ctrl, Tab, Esc 입력 키가 있는 Android 앱 화면.',
       desktop:
