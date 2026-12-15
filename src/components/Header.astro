@@ -78,7 +78,26 @@ const t = content[language];
   if (switchLink) {
     const destination = switchLink.getAttribute('href')!;
     let scheduled = false;
+    const isTarget = (hash: string) =>
+      hash === '#intro' ||
+      sections.some((section) => `#${section.id}` === hash);
+    // While the page smooth-scrolls to a linked section, intermediate positions
+    // must not replace that destination. Resume tracking once scrolling settles.
+    let pendingHash: string | null = null;
+    let settleTimer: number | undefined;
+    const holdHash = (hash: string) => {
+      pendingHash = hash;
+      switchLink.href = `${destination}${hash}`;
+      clearTimeout(settleTimer);
+      settleTimer = window.setTimeout(release, 150);
+    };
+    const release = () => {
+      pendingHash = null;
+      update();
+    };
     const update = () => {
+      scheduled = false;
+      if (pendingHash) return;
       const readingLine = Math.max(
         innerHeight * 0.25,
         (header?.getBoundingClientRect().bottom ?? 0) + 24,
@@ -108,23 +127,23 @@ const t = content[language];
           ? 'intro'
           : current?.id;
       switchLink.href = `${destination}${id ? `#${id}` : ''}`;
-      scheduled = false;
     };
-    if (
-      location.hash === '#intro' ||
-      sections.some((section) => `#${section.id}` === location.hash)
-    )
-      switchLink.href = `${destination}${location.hash}`;
+    if (isTarget(location.hash)) holdHash(location.hash);
     addEventListener(
       'scroll',
       () => {
-        if (!scheduled) {
+        if (pendingHash) {
+          clearTimeout(settleTimer);
+          settleTimer = window.setTimeout(release, 150);
+        } else if (!scheduled) {
           scheduled = true;
           requestAnimationFrame(update);
         }
       },
       { passive: true },
     );
-    addEventListener('hashchange', update);
+    addEventListener('hashchange', () =>
+      isTarget(location.hash) ? holdHash(location.hash) : update(),
+    );
   }
 </script>
