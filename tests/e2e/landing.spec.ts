@@ -24,10 +24,9 @@ for (const [language, path] of [
       .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
     expect(links.filter((href) => !href?.endsWith('/stargazers'))).toEqual([
       'https://github.com/jujinkim/dgl-client',
-      'https://ggak.life',
       'https://cozelsil.com',
     ]);
-    if (links.length === 4)
+    if (links.length === 3)
       expect(links[1]).toBe(
         'https://github.com/jujinkim/dgl-client/stargazers',
       );
