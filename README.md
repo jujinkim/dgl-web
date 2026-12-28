@@ -1,10 +1,12 @@
 # DaGaLi
 
 **DaGaLi Client (DGL)** 소개 사이트. 이름 풀이는 **`dDal gGak Life`**.
-DGL은 가볍게 바이브 코딩하는 사람을 위한 SSH·tmux 앱입니다.
-tmux에서 AI 코딩 에이전트 몇 개를 돌리고, 폰이나 데스크톱에서 세션에 다시 붙어 확인하는 정도의 흐름에 맞춰 단순하게 만들었습니다.
-에이전트를 많이 돌리거나 작업 큐, 자동화 파이프라인 같은 무거운 오케스트레이션이 필요하다면 기능이 더 많은 전용 오케스트레이션 도구를 권합니다.
-표준 tmux 세션은 로컬 터미널에서도 직접 사용할 수 있으며, 내장 SSH는 원격 접속을 위한 부가 기능입니다.
+DGL은 데스크톱과 Android에서 개발을 이어가는 사람을 위한 앱입니다.
+
+- **[수동 모드](https://github.com/jujinkim/dgl-client/blob/main/docs/USAGE.md)**에서는 SSH 터미널로 명령을 실행하고 다른 기기에서 같은 tmux 세션을 다시 열 수 있습니다.
+- **[바이브 모드](https://github.com/jujinkim/dgl-client/blob/main/docs/VIBE.md)**는 개발 버전의 AI IDE입니다. 채팅으로 작업을 맡기고 코드를 편집하거나 Git 변경 사항을 검토합니다. 역할별로 모델을 지정하면 메인 에이전트가 작업을 나눠 맡기고 결과를 검토할 수 있습니다.
+
+## 사이트 구성
 
 - 영어 `/`, 한국어 `/ko/`. 언어 전환은 명시적이며 JavaScript가 켜져 있으면 읽던 섹션을 유지합니다.
 - Astro 정적 사이트, 시스템 글꼴, CSS 효과와 작은 언어 전환 스크립트.
@@ -56,7 +58,7 @@ npx --yes --package=node@22.23.4 -c 'npm ci && npm run check && npm run build &&
 | `src/data/site.ts`                | 브랜드, 경로, 다운로드 상태와 목적지         |
 | `src/data/content.ts`             | 공통 타입의 영어·한국어 검토 콘텐츠          |
 | `src/components/`, `src/layouts/` | 공통 UI, 앱 화면, 메타데이터                 |
-| `public/images/`                  | Hero의 실제 앱 스크린샷                      |
+| `public/images/`                  | 첫 화면과 수동 모드의 실제 앱 스크린샷       |
 | `src/lib/stars.ts`                | 빌드 시 GitHub 조회·검증·시간 제한·실패 처리 |
 | `src/styles/`                     | 공통 스타일, 화면 배치, CSS 효과·동작 줄이기 |
 | `tests/`, `scripts/`              | 단위·브라우저·실제 빌드 실패·성능 검증       |

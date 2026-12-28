@@ -16,6 +16,27 @@ for (const [language, path] of [
     await expect(page.locator('h1')).toContainText('DaGaLi Client');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('.name-expansion')).toHaveText('dDal gGak Life');
+    const manual = language === 'ko' ? '수동 모드' : 'Manual mode';
+    const vibe = language === 'ko' ? '바이브 모드' : 'Vibe mode';
+    await expect(page.locator('.preview figcaption')).toContainText(manual);
+    const modes = page.locator('#features .mode');
+    await expect(modes.locator('h3')).toContainText([manual, vibe]);
+    await expect(modes.first()).toContainText(/SSH.*tmux/s);
+    await expect(modes.last()).toContainText(/AI IDE/);
+    await expect(modes.last()).toContainText(/Git/);
+    await expect(modes.last()).toContainText(
+      language === 'ko' ? '오케스트레이션' : 'orchestration',
+    );
+    await expect(modes.last().locator('.mode-status')).toHaveText(
+      language === 'ko' ? '개발 버전' : 'Development build',
+    );
+    await expect(page.locator('#workflow')).toContainText(
+      language === 'ko' ? '바이브에서 열기' : 'Open in Vibe',
+    );
+    await expect(page.locator('#workflow .docs-link')).toHaveAttribute(
+      'href',
+      'https://github.com/jujinkim/dgl-client/blob/main/docs/VIBE.md',
+    );
     await expect(page.locator('.feature-grid li')).toHaveCount(5);
     await expect(page.locator('.feature-grid img')).toHaveCount(2);
     await expect(page.locator('.faq-list details')).toHaveCount(3);
@@ -40,10 +61,17 @@ for (const [language, path] of [
       .getAttribute('content');
     expect(image).toBe('https://ddal.ggak.life/social-card.png');
     expect((await page.request.get('/social-card.png')).status()).toBe(200);
-    await expect(page.locator('meta[name="description"]')).toHaveAttribute(
-      'content',
-      /DaGaLi Client/,
-    );
+    await expect(page).toHaveTitle(/DaGaLi Client.*SSH.*AI IDE/);
+    for (const selector of [
+      'meta[name="description"]',
+      'meta[property="og:description"]',
+      'meta[property="og:image:alt"]',
+    ]) {
+      await expect(page.locator(selector)).toHaveAttribute(
+        'content',
+        new RegExp(`DaGaLi Client.*${manual}.*${vibe}`),
+      );
+    }
     expect(errors).toEqual([]);
   });
 

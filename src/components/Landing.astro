@@ -12,6 +12,7 @@ interface Props {
 }
 const { language } = Astro.props;
 const t = content[language];
+const { manual, vibe } = t.features;
 const stars = await getStarSnapshot();
 const downloadIcons = {
   apple: ['store'],
@@ -66,52 +67,67 @@ const desktopPlatforms = 'macOS, Linux, Windows';
       aria-labelledby="features-title"
     >
       <h2 id="features-title">{t.features.title}</h2>
-      <ul class="feature-grid" role="list">
-        <li class="feature-sessions">
+      <div class="feature-grid">
+        <div class="mode">
           <h3>
-            <Icon name="tree" />
-            {t.features.sessions}
+            <Icon name="terminal" /> {manual.title}
           </h3>
-          <img
-            src="/images/tmux-sessions.webp"
-            alt={t.features.sessionsAlt}
-            width="233"
-            height="222"
-            loading="lazy"
-          />
-        </li>
-        <li class="feature-keys">
+          <p>{manual.body}</p>
+          <ul class="terminal-tools" role="list">
+            <li class="feature-sessions">
+              <h4>
+                <Icon name="server" /> {manual.sessions}
+              </h4>
+              <img
+                src="/images/tmux-sessions.webp"
+                alt={manual.sessionsAlt}
+                width="233"
+                height="222"
+                loading="lazy"
+              />
+            </li>
+            <li>
+              <h4>
+                <Icon name="layout" /> {manual.split}
+              </h4>
+            </li>
+            <li>
+              <h4>
+                <Icon name="keyboard" /> {manual.keys}
+              </h4>
+              <img
+                src="/images/android-keys.webp"
+                alt={manual.keysAlt}
+                width="702"
+                height="118"
+                loading="lazy"
+              />
+            </li>
+          </ul>
+        </div>
+        <div class="mode">
           <h3>
-            <Icon name="keyboard" />
-            {t.features.keys}
+            <Icon name="code" />
+            {vibe.title}
+            <span class="mode-status">{vibe.status}</span>
           </h3>
-          <img
-            src="/images/android-keys.webp"
-            alt={t.features.keysAlt}
-            width="702"
-            height="118"
-            loading="lazy"
-          />
-        </li>
-        <li>
-          <h3>
-            <Icon name="server" />
-            {t.features.hosts}
-          </h3>
-        </li>
-        <li>
-          <h3>
-            <Icon name="layout" />
-            {t.features.split}
-          </h3>
-        </li>
-        <li>
-          <h3>
-            <Icon name="activity" />
-            {t.features.alerts}
-          </h3>
-        </li>
-      </ul>
+          <p>{vibe.body}</p>
+          <ul role="list">
+            <li>
+              <h4>
+                <Icon name="tree" /> {vibe.orchestration}
+              </h4>
+              <p>{vibe.delegation}</p>
+            </li>
+            <li>
+              <h4>
+                <Icon name="activity" /> {vibe.alerts}
+              </h4>
+              <p>{vibe.notifications}</p>
+            </li>
+          </ul>
+        </div>
+      </div>
     </section>
     <section
       id="workflow"
@@ -119,7 +135,18 @@ const desktopPlatforms = 'macOS, Linux, Windows';
       aria-labelledby="workflow-title"
     >
       <h2 id="workflow-title">{t.workflow.title}</h2>
-      <p>{t.workflow.body}</p>
+      <div class="guide">
+        <p>{t.workflow.body}</p>
+        <p>{t.workflow.switchMode}</p>
+        <a
+          class="docs-link"
+          href={`${site.repository}/blob/main/docs/VIBE.md`}
+          hreflang="ko"
+        >
+          {t.workflow.setup}
+          <Icon name="external" size={16} />
+        </a>
+      </div>
     </section>
     <section
       id="faq"
