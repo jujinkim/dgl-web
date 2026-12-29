@@ -1,15 +1,17 @@
 # DaGaLi
 
 **DaGaLi Client (DGL)** 소개 사이트. 이름 풀이는 **`dDal gGak Life`**.
-DGL은 데스크톱과 Android에서 개발을 이어가는 사람을 위한 앱입니다.
+DGL은 데스크톱과 Android에서 개발을 이어가는 사람을 위한 앱입니다. 첫 화면에서 작업 방식을 선택하면 소개 문구, 예시와 활용법이 함께 바뀝니다.
 
-- **[수동 모드](https://github.com/jujinkim/dgl-client/blob/main/docs/USAGE.md)**에서는 SSH 터미널로 명령을 실행하고 다른 기기에서 같은 tmux 세션을 다시 열 수 있습니다.
-- **[바이브 모드](https://github.com/jujinkim/dgl-client/blob/main/docs/VIBE.md)**는 개발 버전의 AI IDE입니다. 채팅으로 작업을 맡기고 코드를 편집하거나 Git 변경 사항을 검토합니다. 역할별로 모델을 지정하면 메인 에이전트가 작업을 나눠 맡기고 결과를 검토할 수 있습니다.
+- **[Manual](https://github.com/jujinkim/dgl-client/blob/main/docs/USAGE.md)**은 tmux 세션을 목록으로 관리하는 기본 모드입니다. PC에서 시작한 빌드를 폰에서 확인하는 과정을 실제 기기별 화면으로 소개합니다.
+- **[ADE (Vibe)](https://github.com/jujinkim/dgl-client/blob/main/docs/VIBE.md)**는 개발 버전의 AI IDE입니다. 앱 메뉴에서는 ‘바이브’로 표시됩니다. 웹의 요청 예시에서 Codex와 Claude Code를 선택하면 구현과 테스트의 예시 변경 사항을 볼 수 있습니다. 웹에서는 모델을 호출하거나 코드를 실행하지 않습니다.
+
+제품 동작은 [클라이언트 0.5.3.460](https://github.com/jujinkim/dgl-client/commit/24e2ae94de1441c055044ba23405f6177d2c36f0)을 기준으로 검토했습니다. 개발 버전 표기는 [공개 배포본](https://github.com/jujinkim/dgl-client/releases)과 대조해 갱신합니다.
 
 ## 사이트 구성
 
-- 영어 `/`, 한국어 `/ko/`. 언어 전환은 명시적이며 JavaScript가 켜져 있으면 읽던 섹션을 유지합니다.
-- Astro 정적 사이트, 시스템 글꼴, CSS 효과와 작은 언어 전환 스크립트.
+- 영어 `/`, 한국어 `/ko/`. 기본 모드는 Manual입니다. JavaScript가 켜져 있으면 `?mode=ade`로 ADE 예시를 공유할 수 있고 언어를 바꿔도 선택한 모드와 읽던 섹션이 유지됩니다.
+- Astro 정적 사이트, 시스템 글꼴, CSS와 작은 링크 동기화 스크립트. 모드와 코드 예시 전환은 네이티브 라디오 버튼과 CSS로 동작합니다.
 - Android는 Google Play에서, macOS·Linux·Windows는 데스크톱 다운로드 버튼을 통해 GitHub Releases에서 받을 수 있습니다. 다운로드 설정은 `src/data/site.ts`에서 관리합니다.
 - GitHub Star 수는 빌드 시 공개 API 조회. `0`도 표시하며 오류·1.8초 시간 초과 시 숫자 링크만 생략합니다. 브라우저에서는 API를 호출하지 않습니다.
 - 백엔드·회원가입·웹 SSH·자격 증명 수집·분석·광고·결제 없음.

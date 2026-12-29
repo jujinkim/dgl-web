@@ -6,13 +6,14 @@ import { getStarSnapshot } from '../lib/stars';
 import Header from './Header.astro';
 import Icon from './Icon.astro';
 import AppPreview from './AppPreview.astro';
+import AgentExample from './AgentExample.astro';
 
 interface Props {
   language: Language;
 }
 const { language } = Astro.props;
 const t = content[language];
-const { manual, vibe } = t.features;
+const modes = ['manual', 'ade'] as const;
 const stars = await getStarSnapshot();
 const downloadIcons = {
   apple: ['store'],
@@ -20,6 +21,17 @@ const downloadIcons = {
   desktop: ['macos', 'linux', 'windows'],
 };
 const desktopPlatforms = 'macOS, Linux, Windows';
+const buildGuide =
+  language === 'ko' ? 'README.ko.md#빌드' : 'README.md#building-from-source';
+const benefitIcons = {
+  manual: ['layout', 'keyboard'],
+  ade: ['tree', 'activity'],
+};
+const questions = [
+  [t.faq.server, t.faq.serverAnswer],
+  [t.faq.persistence, t.faq.answer],
+  [t.faq.agents, t.faq.agentsAnswer],
+];
 ---
 
 <Base language={language} title={t.title} description={t.description}>
@@ -28,7 +40,41 @@ const desktopPlatforms = 'macOS, Linux, Windows';
     <section id="get-app" class="hero container" aria-labelledby="hero-title">
       <div class="hero-copy" id="intro">
         <h1 id="hero-title">{site.appName}</h1>
-        <p>{t.hero}</p>
+        <fieldset class="mode-picker">
+          <legend class="visually-hidden">{t.choose}</legend>
+          {modes.map((mode) => (
+            <label>
+              <input
+                type="radio"
+                name="mode"
+                id={`mode-${mode}`}
+                value={mode}
+                checked={mode === 'manual'}
+              />
+              <span class="choice">
+                <Icon name={mode === 'manual' ? 'terminal' : 'spark'} />
+                <span>
+                  {t[mode].action}
+                  <span class="mode-name">{t[mode].name}</span>
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+        {modes.map((mode) => (
+          <div class="pitch" data-mode={mode}>
+            <h2>
+              {t[mode].headline} <span>{t[mode].outcome}</span>
+            </h2>
+            <p>{t[mode].body}</p>
+          </div>
+        ))}
+        <p class="build-note" data-mode="ade">
+          {t.ade.status}
+          <a href={`${site.repository}/blob/main/${buildGuide}`}>
+            {t.ade.build} <Icon name="external" size={15} />
+          </a>
+        </p>
         <div class="download-actions">
           {downloads.map(
             (download) =>
@@ -54,80 +100,57 @@ const desktopPlatforms = 'macOS, Linux, Windows';
         </div>
       </div>
       <AppPreview language={language} />
+      <AgentExample language={language} />
     </section>
     <nav class="section-nav container" aria-label={t.nav.label}>
       <a href="#get-app">{t.nav.download}</a>
-      <a href="#features">{t.features.title}</a>
-      <a href="#workflow">{t.workflow.title}</a>
+      <a href="#features">{t.nav.features}</a>
+      <a href="#workflow">{t.nav.workflow}</a>
       <a href="#faq">FAQ</a>
     </nav>
     <section
       id="features"
       class="section container"
-      aria-labelledby="features-title"
+      aria-label={t.nav.features}
     >
-      <h2 id="features-title">{t.features.title}</h2>
-      <div class="feature-grid">
-        <div class="mode">
-          <h3>
-            <Icon name="terminal" /> {manual.title}
-          </h3>
-          <p>{manual.body}</p>
-          <ul class="terminal-tools" role="list">
-            <li class="feature-sessions">
-              <h4>
-                <Icon name="server" /> {manual.sessions}
-              </h4>
-              <img
-                src="/images/tmux-sessions.webp"
-                alt={manual.sessionsAlt}
-                width="233"
-                height="222"
-                loading="lazy"
-              />
-            </li>
-            <li>
-              <h4>
-                <Icon name="layout" /> {manual.split}
-              </h4>
-            </li>
-            <li>
-              <h4>
-                <Icon name="keyboard" /> {manual.keys}
-              </h4>
-              <img
-                src="/images/android-keys.webp"
-                alt={manual.keysAlt}
-                width="702"
-                height="118"
-                loading="lazy"
-              />
-            </li>
+      {modes.map((mode) => (
+        <div class="mode" data-mode={mode}>
+          <h2>
+            {t[mode].name} <span>{t[mode].tool}</span>
+          </h2>
+          <ul class="benefits" role="list">
+            {t[mode].benefits.map((feature, index) => (
+              <li>
+                <div>
+                  <h3>
+                    <Icon name={benefitIcons[mode][index]} />
+                    {feature.title}
+                  </h3>
+                  <p>{feature.body}</p>
+                </div>
+                {mode === 'manual' &&
+                  (index === 0 ? (
+                    <img
+                      src="/images/tmux-sessions.webp"
+                      alt={t.preview.sessions}
+                      width="233"
+                      height="222"
+                      loading="lazy"
+                    />
+                  ) : (
+                    <img
+                      src="/images/android-keys.webp"
+                      alt={t.preview.keys}
+                      width="702"
+                      height="118"
+                      loading="lazy"
+                    />
+                  ))}
+              </li>
+            ))}
           </ul>
         </div>
-        <div class="mode">
-          <h3>
-            <Icon name="code" />
-            {vibe.title}
-            <span class="mode-status">{vibe.status}</span>
-          </h3>
-          <p>{vibe.body}</p>
-          <ul role="list">
-            <li>
-              <h4>
-                <Icon name="tree" /> {vibe.orchestration}
-              </h4>
-              <p>{vibe.delegation}</p>
-            </li>
-            <li>
-              <h4>
-                <Icon name="activity" /> {vibe.alerts}
-              </h4>
-              <p>{vibe.notifications}</p>
-            </li>
-          </ul>
-        </div>
-      </div>
+      ))}
     </section>
     <section
       id="workflow"
@@ -161,24 +184,17 @@ const desktopPlatforms = 'macOS, Linux, Windows';
         </a>
       </div>
       <div class="faq-list">
-        <details>
-          <summary>
-            {t.faq.audience}
-            <span aria-hidden="true" class="faq-plus">
-              +
-            </span>
-          </summary>
-          <p>{t.faq.audienceAnswer}</p>
-        </details>
-        <details>
-          <summary>
-            {t.faq.persistence}
-            <span aria-hidden="true" class="faq-plus">
-              +
-            </span>
-          </summary>
-          <p>{t.faq.answer}</p>
-        </details>
+        {questions.map(([question, answer]) => (
+          <details>
+            <summary>
+              {question}
+              <span aria-hidden="true" class="faq-plus">
+                +
+              </span>
+            </summary>
+            <p>{answer}</p>
+          </details>
+        ))}
         <details>
           <summary>
             {t.faq.platforms}
@@ -215,7 +231,7 @@ const desktopPlatforms = 'macOS, Linux, Windows';
       </a>
       <p class="name-expansion">{site.expansion}</p>
     </div>
-    <a class="back-to-top" href="#main">
+    <a class="back-to-top" href="#get-app">
       {t.top}
     </a>
   </footer>

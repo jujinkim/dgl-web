@@ -1,39 +1,56 @@
 import type { Language } from './site';
 
+type Mode = {
+  name: string;
+  action: string;
+  headline: string;
+  outcome: string;
+  body: string;
+  tool: string;
+  benefits: [Benefit, Benefit];
+};
+
+type Benefit = { title: string; body: string };
+
 interface Content {
   title: string;
   description: string;
   socialAlt: string;
-  nav: { label: string; language: string; stars: string; download: string };
-  hero: string;
-  preview: { android: string; desktop: string };
-  features: {
-    title: string;
-    manual: {
-      title: string;
-      body: string;
-      sessions: string;
-      sessionsAlt: string;
-      split: string;
-      keys: string;
-      keysAlt: string;
-    };
-    vibe: {
-      title: string;
-      status: string;
-      body: string;
-      orchestration: string;
-      delegation: string;
-      alerts: string;
-      notifications: string;
-    };
+  nav: {
+    label: string;
+    language: string;
+    stars: string;
+    download: string;
+    features: string;
+    workflow: string;
+  };
+  choose: string;
+  manual: Mode;
+  ade: Mode & { status: string; build: string };
+  preview: {
+    android: string;
+    desktop: string;
+    sessions: string;
+    keys: string;
+  };
+  example: {
+    label: string;
+    orchestration: string;
+    prompt: string;
+    implementation: string;
+    test: string;
+    review: string;
+    removed: string;
+    added: string;
   };
   workflow: { title: string; body: string; switchMode: string; setup: string };
   faq: {
-    audience: string;
-    audienceAnswer: string;
+    server: string;
+    serverAnswer: string;
     persistence: string;
     answer: string;
+    agents: string;
+    agentsAnswer: string;
     platforms: string;
     unavailable: string;
     docs: string;
@@ -43,128 +60,188 @@ interface Content {
 
 export const content: Record<Language, Content> = {
   en: {
-    title: 'DaGaLi Client — SSH terminal and AI IDE',
+    title: 'DaGaLi Client — Take your terminal and AI coding agents with you',
     description:
-      'Manage SSH and tmux sessions in DaGaLi Client’s Manual mode. In the development build, use Vibe mode to coordinate AI agents, edit code and review Git diffs.',
+      'Run a build over SSH and check it on Android with DaGaLi Client. Use Manual for tmux sessions or try ADE (Vibe) in the development build to review AI changes.',
     socialAlt:
-      'DaGaLi Client — SSH and tmux in Manual mode, AI agent orchestration in Vibe mode (development build).',
+      'DaGaLi Client on Android and desktop. Resume a tmux session in Manual or delegate to AI agents in ADE (Vibe), available in development builds.',
     nav: {
       label: 'On this page',
       language: 'Language',
       stars: 'GitHub stars at build time',
       download: 'Download',
+      features: 'Features',
+      workflow: 'Switch modes',
     },
-    hero: 'An SSH terminal and AI IDE for Android and desktop.',
+    choose: 'How do you want to work?',
+    manual: {
+      name: 'Manual',
+      action: 'Run commands',
+      headline: 'Start at your desk.',
+      outcome: 'Resume on Android.',
+      body: 'Open the same tmux session over SSH to check your build log.',
+      tool: 'tmux wrapper',
+      benefits: [
+        {
+          title: 'Find your session',
+          body: 'Pick a session by name. Split the view to keep logs beside your code.',
+        },
+        {
+          title: 'Send Ctrl+C from Android',
+          body: 'Put Ctrl, Esc and Tab on your shortcut bar. Compose several lines before sending.',
+        },
+      ],
+    },
+    ade: {
+      name: 'ADE (Vibe)',
+      action: 'Ask AI',
+      status: 'ADE in dev builds only',
+      build: 'Build from source',
+      headline: 'Delegate the fix',
+      outcome: 'and the tests.',
+      body: 'Describe the bug in chat. Review and edit the fix on your phone.',
+      tool: 'AI IDE',
+      benefits: [
+        {
+          title: 'Work in parallel',
+          body: 'Pick a model for each role. The lead agent can split the work. If a task fails, independent tasks keep running.',
+        },
+        {
+          title: 'Review on the go',
+          body: 'Open approvals from notifications. Comment on Git diffs and apply isolated changes by task.',
+        },
+      ],
+    },
     preview: {
       android:
-        'A terminal above the Android shortcut keys for Ctrl, Tab and Esc.',
+        'Android terminal with Ctrl, Tab and Esc shortcuts below the session.',
       desktop:
-        'The tmux session sidebar beside two terminals running Codex and Claude Code.',
+        'A tmux session list beside Codex and Claude Code terminals on desktop.',
+      sessions: 'Four named sessions with window and pane counts.',
+      keys: 'Android shortcuts including Ctrl, Tab, Esc and Enter.',
     },
-    features: {
-      title: 'Modes',
-      manual: {
-        title: 'Manual mode',
-        body: 'Run a build over SSH from your laptop. Open the same tmux session on your phone to check its progress.',
-        sessions: 'tmux sessions',
-        sessionsAlt:
-          'Four named tmux sessions in the sidebar, each with its own window and pane count.',
-        split: 'Split desktop terminals',
-        keys: 'Android shortcuts',
-        keysAlt: 'Two rows of shortcuts, including Ctrl, Tab, Esc and Enter.',
-      },
-      vibe: {
-        title: 'Vibe mode',
-        status: 'Development build',
-        body: 'Use the AI IDE to request a bug fix in chat, review the Git diff line by line and edit the code yourself.',
-        orchestration: 'Agent orchestration',
-        delegation:
-          'Pick a model for each role. The lead agent can delegate coding and testing, then review the results.',
-        alerts: 'Optional agent notifications',
-        notifications:
-          'Open a chat from a notification to answer a question or approve a tool request.',
-      },
+    example: {
+      label: 'Example',
+      orchestration: 'Agent orchestration',
+      prompt: 'Trim search terms and add a test.',
+      implementation: 'Trim the query',
+      test: 'Test padded input',
+      review: 'Review changes',
+      removed: 'Removed',
+      added: 'Added',
     },
     workflow: {
-      title: 'Quick start',
-      body: 'Add an SSH host or choose Local on desktop. Managing sessions requires tmux (psmux on Windows).',
-      switchMode:
-        'Select “Open in Vibe” from the session menu. The current folder opens as a project and tmux keeps running.',
-      setup: 'Set up Vibe mode (Korean)',
+      title: 'Spotted a bug?',
+      body: 'In the development build, choose “Open in Vibe” from the session menu. Ask for a fix in the same folder while tmux keeps running.',
+      switchMode: 'Use the top-left icon to return to Manual.',
+      setup: 'ADE setup (Korean)',
     },
     faq: {
-      audience: 'Who is it for?',
-      audienceAnswer:
-        'Developers who use the terminal or work with agents like Codex and Claude Code. You can check build results and review changes away from your desk.',
-      persistence: 'Does my work survive a disconnect?',
+      server: 'Do I need a server?',
+      serverAnswer:
+        'On desktop, choose Local. On Android, add your computer or a server as an SSH host. Install tmux on the host to manage sessions, or psmux on Windows.',
+      persistence: 'What if my connection drops?',
       answer:
-        'Reconnect to the same running tmux session to pick up where you left off. Jobs in a plain SSH shell may stop. Vibe chats stay with your account on the host.',
-      platforms: 'Where can I download the app?',
+        'DaGaLi tries to reconnect and reattach to your running tmux session. A plain SSH shell can lose work. To resume a Vibe chat, sign in to the same host account.',
+      agents: 'Can I use my own agents?',
+      agentsAnswer:
+        'Run Codex or Claude Code in Manual. For ADE, install the Vibe runner and sign in to your agent CLI on the host. Existing CLI conversations stay in the terminal.',
+      platforms: 'Where can I download it?',
       unavailable: 'Unavailable',
       docs: 'Client documentation',
     },
-    top: 'Back to top ↑',
+    top: 'Get the app ↑',
   },
   ko: {
-    title: 'DaGaLi Client — SSH 터미널과 AI IDE',
+    title: 'DaGaLi Client — 터미널 작업과 AI 코딩을 폰에서도 이어가세요',
     description:
-      'DaGaLi Client의 수동 모드에서 SSH 연결과 tmux 세션을 관리하세요. 개발 버전의 바이브 모드에서는 AI 에이전트에게 작업을 나눠 맡기고 코드를 편집하며 Git 변경 사항을 검토할 수 있습니다.',
+      'DaGaLi Client로 PC에서 시작한 빌드를 폰에서 확인하세요. Manual에서 SSH로 tmux 세션을 열거나 개발 버전의 ADE (Vibe)에서 AI에 작업을 맡기고 코드를 검토하세요.',
     socialAlt:
-      'DaGaLi Client — 수동 모드의 SSH·tmux 터미널과 개발 버전 바이브 모드의 AI 에이전트 오케스트레이션.',
+      'DaGaLi Client로 폰과 PC에서 작업하기. Manual은 tmux 세션 관리, 개발 버전의 ADE (Vibe)는 AI 에이전트 협업을 지원합니다.',
     nav: {
       label: '페이지 탐색',
       language: '언어',
       stars: '빌드 시점의 GitHub Star 수',
       download: '다운로드',
+      features: '활용법',
+      workflow: '모드 전환',
     },
-    hero: '폰과 PC를 오가는 개발자를 위한 SSH 터미널과 AI IDE',
+    choose: '어떻게 작업할까요?',
+    manual: {
+      name: 'Manual',
+      action: '터미널 쓰기',
+      headline: 'PC에서 시작한 빌드,',
+      outcome: '폰에서 확인하세요.',
+      body: 'SSH로 같은 tmux 세션을 열어 로그를 보고 다음 명령을 실행하세요.',
+      tool: 'tmux 래퍼',
+      benefits: [
+        {
+          title: '세션 바로 열기',
+          body: '목록에서 세션 이름을 누르세요. 화면을 나눠 코드와 로그를 나란히 볼 수 있습니다.',
+        },
+        {
+          title: '폰에서도 Ctrl+C',
+          body: 'Android 단축키 바에 Ctrl, Esc, Tab을 놓고 여러 줄의 명령도 한 번에 보내세요.',
+        },
+      ],
+    },
+    ade: {
+      name: 'ADE (Vibe)',
+      action: 'AI에 맡기기',
+      status: 'ADE는 개발 버전 전용',
+      build: '빌드 방법',
+      headline: '버그 수정과 테스트를',
+      outcome: '한 번에 맡기세요.',
+      body: '채팅으로 수정을 맡긴 뒤 폰에서 코드를 검토하고 직접 다듬으세요.',
+      tool: 'AI IDE',
+      benefits: [
+        {
+          title: '여러 AI로 병렬 작업',
+          body: '역할마다 모델을 골라 일을 나눠 맡기세요. 한 작업이 실패해도 독립적인 작업은 계속됩니다.',
+        },
+        {
+          title: '폰에서 검토와 승인',
+          body: '알림으로 승인 요청을 열고 Git 변경 사항에 줄별로 의견을 남기세요.',
+        },
+      ],
+    },
     preview: {
-      android: '터미널 아래에 Ctrl, Tab, Esc 입력 키가 있는 Android 앱 화면.',
+      android: '터미널 아래에 Ctrl, Tab, Esc 단축키가 있는 Android 앱 화면.',
       desktop:
         'tmux 세션 목록 옆에 Codex와 Claude Code 터미널을 나란히 연 화면.',
+      sessions: '세션 네 개의 이름과 각 세션의 창, 패널 수.',
+      keys: 'Ctrl, Tab, Esc, Enter 등이 두 줄로 배치된 Android 단축키 바.',
     },
-    features: {
-      title: '작업 모드',
-      manual: {
-        title: '수동 모드',
-        body: '노트북의 SSH 터미널에서 빌드 명령을 실행하고, 폰에서 같은 tmux 세션을 열어 진행 상황을 확인하세요.',
-        sessions: 'tmux 세션 관리',
-        sessionsAlt:
-          '사이드바에 세션 네 개의 이름과 각 세션의 창, 패널 수가 표시된 모습.',
-        split: '데스크톱 화면 분할',
-        keys: 'Android 단축키',
-        keysAlt: 'Ctrl, Tab, Esc, Enter 등이 두 줄로 배치된 단축키 바.',
-      },
-      vibe: {
-        title: '바이브 모드',
-        status: '개발 버전',
-        body: 'AI IDE에서 채팅으로 버그 수정을 맡기세요. Git 변경 사항을 줄별로 검토하고 코드를 직접 편집할 수 있습니다.',
-        orchestration: '에이전트 오케스트레이션',
-        delegation:
-          '역할별로 모델을 정하면 메인 에이전트가 구현과 테스트를 나눠 맡기고 결과를 검토할 수 있습니다.',
-        alerts: '에이전트 알림',
-        notifications:
-          '알림을 켜면 질문이나 승인 요청이 온 대화를 바로 열 수 있습니다.',
-      },
+    example: {
+      label: '요청 예시',
+      orchestration: '에이전트 오케스트레이션',
+      prompt: '검색어 앞뒤 공백을 없애고 테스트도 추가해 줘.',
+      implementation: '검색어 공백 제거',
+      test: '공백 입력 테스트',
+      review: '변경 검토',
+      removed: '삭제',
+      added: '추가',
     },
     workflow: {
-      title: '시작하기',
-      body: 'SSH 호스트를 추가하거나 데스크톱에서 Local을 선택하세요. 세션 관리에는 tmux(Windows는 psmux)가 필요합니다.',
-      switchMode:
-        '세션 메뉴에서 ‘바이브에서 열기’를 누르면 tmux 세션을 유지한 채 현재 폴더가 프로젝트로 열립니다.',
-      setup: '바이브 모드 설정하기',
+      title: '터미널에서 오류를 찾았다면?',
+      body: '개발 버전의 세션 메뉴에서 ‘바이브에서 열기’를 눌러 AI에 수정을 맡기세요. tmux 작업은 계속됩니다.',
+      switchMode: '왼쪽 위 아이콘을 누르면 수동 모드로 돌아갑니다.',
+      setup: 'ADE 설정하기',
     },
     faq: {
-      audience: '누구를 위한 앱인가요?',
-      audienceAnswer:
-        '터미널에서 직접 개발하거나 Codex, Claude Code 같은 에이전트에 작업을 맡기는 분을 위한 앱입니다. 이동 중에도 폰으로 빌드 결과와 코드 변경 사항을 확인할 수 있습니다.',
-      persistence: '연결이 끊겨도 작업이 남나요?',
+      server: '서버가 꼭 필요한가요?',
+      serverAnswer:
+        '데스크톱에서는 Local을 선택하세요. Android에서는 내 컴퓨터나 서버를 SSH 호스트로 추가하세요. 세션을 관리하려면 호스트에 tmux(Windows는 psmux)를 설치하세요.',
+      persistence: '연결이 끊기면 작업도 멈추나요?',
       answer:
-        'tmux 세션이 실행 중이면 다시 연결해 이어갈 수 있습니다. 일반 SSH 셸의 작업은 종료될 수 있습니다. 바이브 대화는 같은 호스트 계정에서 다시 열 수 있습니다.',
-      platforms: '어떤 플랫폼에서 받을 수 있나요?',
+        'DaGaLi가 재접속을 시도하고 실행 중인 tmux 세션을 다시 엽니다. 일반 SSH 셸의 작업은 종료될 수 있습니다. 바이브 대화는 같은 호스트 계정에서 이어갈 수 있습니다.',
+      agents: '쓰던 AI도 연결되나요?',
+      agentsAnswer:
+        '수동 모드에서 Codex나 Claude Code를 직접 실행할 수 있습니다. ADE를 쓰려면 호스트에 바이브 실행기를 설치하고 에이전트 CLI에 로그인하세요. 기존 CLI 대화는 터미널에 남습니다.',
+      platforms: '어디서 받을 수 있나요?',
       unavailable: '미제공',
-      docs: 'Client 문서',
+      docs: '사용 설명서',
     },
-    top: '맨 위로 ↑',
+    top: '앱 받기 ↑',
   },
 };

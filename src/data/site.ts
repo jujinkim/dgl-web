@@ -6,7 +6,7 @@ export const site = {
   origin: 'https://ddal.ggak.life',
   repository: 'https://github.com/jujinkim/dgl-client',
   packageId: 'kim.jujin.dglc',
-  contentReviewed: '2026-12-28',
+  contentReviewed: '2026-12-30',
 } as const;
 
 export type Language = 'en' | 'ko';

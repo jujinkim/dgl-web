@@ -1,0 +1,66 @@
+---
+import type { Language } from '../data/site';
+import { content } from '../data/content';
+import Icon from './Icon.astro';
+
+interface Props {
+  language: Language;
+}
+const t = content[Astro.props.language].example;
+---
+
+<figure class="agent-example" data-mode="ade">
+  <figcaption>
+    <span>
+      <Icon name="spark" /> {t.label}
+    </span>
+    <span>{t.orchestration}</span>
+  </figcaption>
+  <blockquote>“{t.prompt}”</blockquote>
+  <fieldset class="tasks">
+    <legend class="visually-hidden">{t.review}</legend>
+    <label>
+      <input type="radio" name="task" value="fix" checked />
+      <span class="task">
+        <span class="task-agent">
+          <Icon name="code" /> Codex
+        </span>
+        <span>{t.implementation}</span>
+      </span>
+    </label>
+    <label>
+      <input type="radio" name="task" value="test" />
+      <span class="task">
+        <span class="task-agent">
+          <Icon name="check" /> Claude Code
+        </span>
+        <span>{t.test}</span>
+      </span>
+    </label>
+  </fieldset>
+  <div class="changes" aria-live="polite" aria-atomic="true">
+    <div class="fix-diff">
+      <div class="filename">
+        <Icon name="file" size={16} /> search.ts <span>{t.review}</span>
+      </div>
+      <code class="removed">
+        <span class="visually-hidden">{t.removed}</span>− return find(query)
+      </code>
+      <code class="added">
+        <span class="visually-hidden">{t.added}</span>+ return
+        find(query.trim())
+      </code>
+    </div>
+    <div class="test-diff">
+      <div class="filename">
+        <Icon name="file" size={16} /> search.test.ts <span>{t.review}</span>
+      </div>
+      <code class="added">
+        <span class="visually-hidden">{t.added}</span>+ expect(search(" DGL "))
+      </code>
+      <code class="added">
+        <span class="visually-hidden">{t.added}</span>+ .toEqual(search("DGL"))
+      </code>
+    </div>
+  </div>
+</figure>

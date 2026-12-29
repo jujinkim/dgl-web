@@ -57,7 +57,7 @@ const t = content[language];
   </nav>
 </header>
 <script>
-  // Locale links work without JS; progressively retain current reading section.
+  // Keep the selected example and reading position when changing languages.
   const switchLink = document.querySelector<HTMLAnchorElement>(
     '[data-language-switch]',
   );
@@ -74,6 +74,28 @@ const t = content[language];
   }
   if (switchLink) {
     const destination = switchLink.getAttribute('href')!;
+    const manual = document.querySelector<HTMLInputElement>('#mode-manual');
+    const ade = document.querySelector<HTMLInputElement>('#mode-ade');
+    const linkTo = (hash: string) => {
+      switchLink.href = destination + (ade?.checked ? '?mode=ade' : '') + hash;
+    };
+    if (manual && ade) {
+      const restoreMode = () => {
+        const mode = new URLSearchParams(location.search).get('mode');
+        const selected = mode === 'ade' ? ade : manual;
+        selected.checked = true;
+        linkTo(location.hash);
+      };
+      restoreMode();
+      addEventListener('popstate', restoreMode);
+      document.querySelector('.mode-picker')?.addEventListener('change', () => {
+        const url = new URL(location.href);
+        if (ade.checked) url.searchParams.set('mode', 'ade');
+        else url.searchParams.delete('mode');
+        history.replaceState(history.state, '', url);
+        linkTo(switchLink.hash);
+      });
+    }
     let scheduled = false;
     const isTarget = (hash: string) =>
       hash === '#intro' ||
@@ -84,7 +106,7 @@ const t = content[language];
     let settleTimer: number | undefined;
     const holdHash = (hash: string) => {
       pendingHash = hash;
-      switchLink.href = `${destination}${hash}`;
+      linkTo(hash);
       clearTimeout(settleTimer);
       settleTimer = window.setTimeout(release, 150);
     };
@@ -123,7 +145,7 @@ const t = content[language];
         current?.id === 'get-app' && location.hash === '#intro'
           ? 'intro'
           : current?.id;
-      switchLink.href = `${destination}${id ? `#${id}` : ''}`;
+      linkTo(id ? `#${id}` : '');
     };
     if (isTarget(location.hash)) holdHash(location.hash);
     addEventListener(

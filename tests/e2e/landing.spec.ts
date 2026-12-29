@@ -16,19 +16,11 @@ for (const [language, path] of [
     await expect(page.locator('h1')).toContainText('DaGaLi Client');
     await expect(page.locator('h1')).toHaveCount(1);
     await expect(page.locator('.name-expansion')).toHaveText('dDal gGak Life');
-    const manual = language === 'ko' ? '수동 모드' : 'Manual mode';
-    const vibe = language === 'ko' ? '바이브 모드' : 'Vibe mode';
-    await expect(page.locator('.preview figcaption')).toContainText(manual);
-    const modes = page.locator('#features .mode');
-    await expect(modes.locator('h3')).toContainText([manual, vibe]);
-    await expect(modes.first()).toContainText(/SSH.*tmux/s);
-    await expect(modes.last()).toContainText(/AI IDE/);
-    await expect(modes.last()).toContainText(/Git/);
-    await expect(modes.last()).toContainText(
-      language === 'ko' ? '오케스트레이션' : 'orchestration',
-    );
-    await expect(modes.last().locator('.mode-status')).toHaveText(
-      language === 'ko' ? '개발 버전' : 'Development build',
+    await expect(page.locator('.preview figcaption')).toContainText('Manual');
+    await expect(page.locator('.pitch:visible')).toContainText(/SSH/);
+    await expect(page.locator('.pitch:visible')).toContainText(/tmux/);
+    await expect(page.locator('#features h2:visible')).toContainText(
+      language === 'ko' ? 'tmux 래퍼' : 'tmux wrapper',
     );
     await expect(page.locator('#workflow')).toContainText(
       language === 'ko' ? '바이브에서 열기' : 'Open in Vibe',
@@ -37,9 +29,8 @@ for (const [language, path] of [
       'href',
       'https://github.com/jujinkim/dgl-client/blob/main/docs/VIBE.md',
     );
-    await expect(page.locator('.feature-grid li')).toHaveCount(5);
-    await expect(page.locator('.feature-grid img')).toHaveCount(2);
-    await expect(page.locator('.faq-list details')).toHaveCount(3);
+    await expect(page.locator('.benefits img')).toHaveCount(2);
+    await expect(page.locator('.faq-list details')).toHaveCount(4);
     const links = await page
       .locator('.header-resources a')
       .evaluateAll((els) => els.map((el) => el.getAttribute('href')));
@@ -61,7 +52,7 @@ for (const [language, path] of [
       .getAttribute('content');
     expect(image).toBe('https://ddal.ggak.life/social-card.png');
     expect((await page.request.get('/social-card.png')).status()).toBe(200);
-    await expect(page).toHaveTitle(/DaGaLi Client.*SSH.*AI IDE/);
+    await expect(page).toHaveTitle(/DaGaLi Client.*AI/);
     for (const selector of [
       'meta[name="description"]',
       'meta[property="og:description"]',
@@ -69,10 +60,100 @@ for (const [language, path] of [
     ]) {
       await expect(page.locator(selector)).toHaveAttribute(
         'content',
-        new RegExp(`DaGaLi Client.*${manual}.*${vibe}`),
+        /DaGaLi Client.*Manual.*ADE \(Vibe\)/,
       );
     }
     expect(errors).toEqual([]);
+  });
+
+  test(`${language}: switch workflows and inspect both agent changes with the keyboard`, async ({
+    page,
+  }) => {
+    await page.goto(path);
+    const manual = page.getByRole('radio', { name: /Manual/ });
+    const ade = page.getByRole('radio', { name: /ADE \(Vibe\)/ });
+    await expect(manual).toBeChecked();
+    await expect(page.locator('.agent-example')).toBeHidden();
+    await manual.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(ade).toBeChecked();
+    await expect(page.locator('.app-screenshot')).toBeHidden();
+    await expect(page.locator('.agent-example')).toBeVisible();
+    await expect(page.locator('.agent-example figcaption')).toContainText(
+      language === 'ko' ? '오케스트레이션' : 'orchestration',
+    );
+    await expect(page.locator('.build-note:visible')).toContainText(
+      language === 'ko' ? '개발 버전 전용' : 'dev builds only',
+    );
+    await expect(page.locator('.build-note a')).toHaveAttribute(
+      'href',
+      'https://github.com/jujinkim/dgl-client/blob/main/' +
+        (language === 'ko'
+          ? 'README.ko.md#빌드'
+          : 'README.md#building-from-source'),
+    );
+    const benefits = page.locator('#features .mode:visible');
+    await expect(benefits).toContainText('AI IDE');
+    await expect(benefits).toContainText('Git');
+    await expect(benefits).toContainText(
+      language === 'ko' ? '독립적인 작업' : 'independent tasks',
+    );
+    await expect(page.locator('.changes .filename:visible')).toContainText(
+      'search.ts',
+    );
+    await page.getByRole('radio', { name: /Codex/ }).focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(
+      page.getByRole('radio', { name: /Claude Code/ }),
+    ).toBeChecked();
+    await expect(page.locator('.changes .filename:visible')).toContainText(
+      'search.test.ts',
+    );
+    await expect(page.locator('.changes .added:visible')).toHaveCount(2);
+    await manual.check();
+    await expect(page.locator('.app-screenshot')).toBeVisible();
+    await expect(page.locator('.build-note')).toBeHidden();
+    await expect(page).toHaveURL((url) => !url.searchParams.has('mode'));
+  });
+
+  test(`${language}: shared ADE links keep the selected mode and section in both locales`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    await page.getByRole('radio', { name: /ADE \(Vibe\)/ }).check();
+    await expect(page).toHaveURL(
+      (url) => url.searchParams.get('mode') === 'ade',
+    );
+    await page.locator('.section-nav [href="#features"]').click();
+    const other = language === 'ko' ? '/' : '/ko/';
+    const link = page.locator('[data-language-switch]');
+    await expect(link).toHaveAttribute('href', other + '?mode=ade#features');
+    await link.click();
+    await expect(page.locator('#mode-ade')).toBeChecked();
+    await expect(page.locator('#features .mode:visible h2')).toContainText(
+      'ADE (Vibe)',
+    );
+    await expect(page.locator('#features')).toBeInViewport();
+    await expect(link).toHaveAttribute('href', path + '?mode=ade#features');
+  });
+
+  test(`${language}: Back and Forward restore the mode at each section`, async ({
+    page,
+  }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path + '?mode=ade#features');
+    const other = language === 'ko' ? '/' : '/ko/';
+    const link = page.locator('[data-language-switch]');
+    await page.locator('.back-to-top').click();
+    await page.locator('#mode-manual').check();
+    await expect(link).toHaveAttribute('href', other + '#get-app');
+    await page.goBack();
+    await expect(page.locator('#mode-ade')).toBeChecked();
+    await expect(link).toHaveAttribute('href', other + '?mode=ade#features');
+    await page.goForward();
+    await expect(page.locator('#mode-manual')).toBeChecked();
+    await expect(link).toHaveAttribute('href', other + '#get-app');
   });
 
   test(`${language}: Google Play and desktop link to downloads, App Store stays disabled`, async ({
@@ -249,6 +330,12 @@ for (const [language, path] of [
     const page = await context.newPage();
     await page.goto(path);
     await expect(page.locator('h1')).toContainText('DaGaLi Client');
+    await page.locator('#mode-ade').check();
+    await expect(page.locator('.agent-example')).toBeVisible();
+    await page.locator('input[value="test"]').check();
+    await expect(page.locator('.test-diff')).toBeVisible();
+    await page.locator('#mode-manual').check();
+    await expect(page.locator('.preview')).toBeVisible();
     await page.locator('.section-nav a[href="#get-app"]').click();
     await expect(page).toHaveURL(/#get-app$/);
     for (const button of await page.locator('[data-download]:disabled').all())
@@ -292,12 +379,7 @@ for (const [language, path] of [
           ? '/images/dagali-android.webp'
           : '/images/dagali-client-desktop.png',
       );
-      if (mobile) {
-        const text = await page.locator('main').innerText();
-        expect(text.replace(/\s/g, '').length).toBeLessThanOrEqual(
-          language === 'en' ? 968 : 543,
-        );
-      } else {
+      if (!mobile) {
         expect((await img.boundingBox())!.width).toBeGreaterThan(700);
       }
       expect(
@@ -308,6 +390,21 @@ for (const [language, path] of [
           .locator('html')
           .evaluate((el) => getComputedStyle(el).scrollBehavior),
       ).toBe('auto');
+      for (const mode of ['manual', 'ade']) {
+        await page.locator('#mode-' + mode).check();
+        await expect(page.locator('.download-actions')).toBeInViewport({
+          ratio: 1,
+        });
+        if (mode === 'ade') {
+          await expect(page.locator('.agent-example')).toBeInViewport({
+            ratio: 1,
+          });
+        }
+        const text = await page.locator('main').innerText();
+        expect(text.replace(/\s/g, '').length).toBeLessThanOrEqual(
+          language === 'en' ? 968 : 543,
+        );
+      }
     }
   });
 
@@ -320,6 +417,8 @@ for (const [language, path] of [
         external.push(request.url());
     });
     await page.goto(path);
+    await page.locator('#mode-ade').check();
+    await page.locator('input[value="test"]').check();
     await page.locator('summary').first().click();
     expect(external).toEqual([]);
     expect(
@@ -339,10 +438,13 @@ for (const [language, path] of [
       await page
         .locator('details')
         .evaluateAll((els) => els.forEach((el) => el.setAttribute('open', '')));
-      const result = await new AxeBuilder({ page })
-        .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
-        .analyze();
-      expect(result.violations).toEqual([]);
+      for (const mode of ['manual', 'ade']) {
+        await page.locator('#mode-' + mode).check();
+        const result = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'])
+          .analyze();
+        expect(result.violations, mode).toEqual([]);
+      }
     });
 
   for (const [width, height] of [
@@ -358,26 +460,29 @@ for (const [language, path] of [
       await page
         .locator('details')
         .evaluateAll((els) => els.forEach((el) => el.setAttribute('open', '')));
-      expect(
-        await page.evaluate(() => document.documentElement.scrollWidth),
-      ).toBeLessThanOrEqual(width);
-      const outside = await page
-        .locator(
-          'a, button, summary, h1, h2, .feature-grid li, .app-screenshot',
-        )
-        .evaluateAll((els) =>
-          els
-            .filter((el) => {
-              const box = el.getBoundingClientRect();
-              return (
-                box.width &&
-                !el.classList.contains('skip-link') &&
-                (box.left < -1 || box.right > innerWidth + 1)
-              );
-            })
-            .map((el) => el.outerHTML.slice(0, 120)),
-        );
-      expect(outside).toEqual([]);
+      for (const mode of ['manual', 'ade']) {
+        await page.locator('#mode-' + mode).check();
+        expect(
+          await page.evaluate(() => document.documentElement.scrollWidth),
+        ).toBeLessThanOrEqual(width);
+        const outside = await page
+          .locator(
+            'a, button, summary, h1, h2, .benefits li, .app-screenshot, .hero label',
+          )
+          .evaluateAll((els) =>
+            els
+              .filter((el) => {
+                const box = el.getBoundingClientRect();
+                return (
+                  box.width &&
+                  !el.classList.contains('skip-link') &&
+                  (box.left < -1 || box.right > innerWidth + 1)
+                );
+              })
+              .map((el) => el.outerHTML.slice(0, 120)),
+          );
+        expect(outside).toEqual([]);
+      }
       await page.locator('footer').scrollIntoViewIfNeeded();
       await expect(page.locator('.back-to-top')).toBeInViewport();
     });
@@ -396,17 +501,20 @@ for (const [language, path] of [
         el.style.fontSize = `${sizes[i] * 2}px`;
       });
     });
-    expect(
-      await page.evaluate(() => document.documentElement.scrollWidth),
-    ).toBeLessThanOrEqual(768);
-    const clipped = await page
-      .locator('h1,h2,h3,p,summary,button,.brand')
-      .evaluateAll((els) =>
-        els
-          .filter((el) => el.scrollWidth > el.clientWidth + 2)
-          .map((el) => el.outerHTML.slice(0, 100)),
-      );
-    expect(clipped).toEqual([]);
+    for (const mode of ['manual', 'ade']) {
+      await page.locator('#mode-' + mode).check();
+      expect(
+        await page.evaluate(() => document.documentElement.scrollWidth),
+      ).toBeLessThanOrEqual(768);
+      const clipped = await page
+        .locator('h1,h2,h3,p,summary,button,.brand,.choice,.task,.changes')
+        .evaluateAll((els) =>
+          els
+            .filter((el) => el.scrollWidth > el.clientWidth + 2)
+            .map((el) => el.outerHTML.slice(0, 100)),
+        );
+      expect(clipped).toEqual([]);
+    }
   });
 }
 

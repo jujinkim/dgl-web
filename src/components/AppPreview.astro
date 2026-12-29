@@ -5,10 +5,10 @@ import { content } from '../data/content';
 interface Props {
   language: Language;
 }
-const { preview: t, features } = content[Astro.props.language];
+const { preview: t, manual } = content[Astro.props.language];
 ---
 
-<figure class="preview">
+<figure class="preview" data-mode="manual">
   <div class="preview-stage">
     <picture>
       <source
@@ -30,7 +30,7 @@ const { preview: t, features } = content[Astro.props.language];
     </picture>
   </div>
   <figcaption>
-    {features.manual.title}
+    {manual.name}
     <span class="android-only">· Android</span>
     <span class="desktop-only">· Desktop</span>
     <span id="preview-description" class="visually-hidden">
