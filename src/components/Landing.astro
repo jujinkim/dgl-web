@@ -6,6 +6,7 @@ import { getStarSnapshot } from '../lib/stars';
 import Header from './Header.astro';
 import Icon from './Icon.astro';
 import AppPreview from './AppPreview.astro';
+import AdePreview from './AdePreview.astro';
 import AgentExample from './AgentExample.astro';
 
 interface Props {
@@ -100,7 +101,7 @@ const questions = [
         </div>
       </div>
       <AppPreview language={language} />
-      <AgentExample language={language} />
+      <AdePreview language={language} />
     </section>
     <nav class="section-nav container" aria-label={t.nav.label}>
       <a href="#get-app">{t.nav.download}</a>
@@ -149,6 +150,7 @@ const questions = [
               </li>
             ))}
           </ul>
+          {mode === 'ade' && <AgentExample language={language} />}
         </div>
       ))}
     </section>
@@ -160,7 +162,7 @@ const questions = [
       <h2 id="workflow-title">{t.workflow.title}</h2>
       <div class="guide">
         <p>{t.workflow.body}</p>
-        <p>{t.workflow.switchMode}</p>
+        <p>{t.workflow.chat}</p>
         <a
           class="docs-link"
           href={`${site.repository}/blob/main/docs/VIBE.md`}

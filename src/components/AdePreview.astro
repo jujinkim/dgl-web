@@ -1,0 +1,123 @@
+---
+import type { Language } from '../data/site';
+import Icon from './Icon.astro';
+
+interface Props {
+  language: Language;
+}
+const { language } = Astro.props;
+const labels = {
+  en: {
+    sample: 'Sample data',
+    previous: 'Previous screenshot',
+    next: 'Next screenshot',
+    expand: 'Open full-size screenshot in a new tab',
+  },
+  ko: {
+    sample: '예시 데이터',
+    previous: '이전 화면',
+    next: '다음 화면',
+    expand: '새 탭에서 원본 보기',
+  },
+}[language];
+const previews = [
+  {
+    device: 'desktop',
+    name: 'Desktop',
+    width: 2560,
+    height: 1840,
+    screens: {
+      tasks: { en: 'Task graph and logs', ko: '작업 그래프와 실행 로그' },
+      team: { en: 'Agent handoffs', ko: '에이전트 간 작업 분담' },
+      changes: { en: 'Code review', ko: '코드 변경 검토' },
+      chat: { en: 'Chat and tool requests', ko: '채팅과 도구 사용 요청' },
+      plan: { en: 'Plan approval', ko: '작업 계획 승인' },
+      roles: { en: 'Models by role', ko: '역할별 모델 설정' },
+      home: { en: 'Projects and usage', ko: '프로젝트와 사용량' },
+    },
+  },
+  {
+    device: 'android',
+    name: 'Android',
+    width: 780,
+    height: 1704,
+    screens: {
+      chat: { en: 'Agent chat', ko: '에이전트와 채팅' },
+      tasks: { en: 'Task graph', ko: '작업 그래프' },
+      approval: { en: 'Tool approval', ko: '도구 사용 승인' },
+      diff: { en: 'Code review', ko: '코드 변경 검토' },
+      home: { en: 'Project status', ko: '프로젝트별 진행 상황' },
+    },
+  },
+] as const;
+---
+
+{previews.map(({ device, name, width, height, screens }) => {
+  const slides = Object.entries(screens).map(([id, title]) => ({
+    src: `/images/ade/${language}/${device}-${id}.png`,
+    title: title[language],
+  }));
+  const first = slides[0];
+  return (
+    <figure
+      class="ade-preview preview-stage"
+      data-mode="ade"
+      data-device={device}
+      data-slides={JSON.stringify(slides)}
+      aria-label={`ADE · ${name}`}
+    >
+      <a href={first.src} target="_blank" rel="noopener" title={labels.expand}>
+        <img
+          src={first.src}
+          width={width}
+          height={height}
+          alt={first.title}
+          loading="lazy"
+          decoding="async"
+        />
+      </a>
+      <button type="button" hidden aria-label={labels.previous} data-step="-1">
+        <Icon name="arrow" />
+      </button>
+      <button type="button" hidden aria-label={labels.next} data-step="1">
+        <Icon name="arrow" />
+      </button>
+      <figcaption aria-live="polite" aria-atomic="true">
+        <strong>{first.title}</strong> · {labels.sample}
+        <small hidden>1 / {slides.length}</small>
+      </figcaption>
+    </figure>
+  );
+})}
+
+<script>
+  for (const gallery of document.querySelectorAll<HTMLElement>(
+    '.ade-preview',
+  )) {
+    const slides: { src: string; title: string }[] = JSON.parse(
+      gallery.dataset.slides!,
+    );
+    const link = gallery.querySelector('a')!;
+    const image = gallery.querySelector('img')!;
+    const title = gallery.querySelector('strong')!;
+    const count = gallery.querySelector('small')!;
+    let index = 0;
+    const move = (step: number) => {
+      index = (index + step + slides.length) % slides.length;
+      const slide = slides[index];
+      link.href = image.src = slide.src;
+      title.textContent = image.alt = slide.title;
+      count.textContent = `${index + 1} / ${slides.length}`;
+    };
+    count.hidden = false;
+    for (const button of gallery.querySelectorAll('button')) {
+      button.hidden = false;
+      button.addEventListener('click', () => move(Number(button.dataset.step)));
+    }
+    gallery.addEventListener('keydown', (event) => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === 'ArrowLeft') move(-1);
+      if (event.key === 'ArrowRight') move(1);
+    });
+  }
+</script>

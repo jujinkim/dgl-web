@@ -4,14 +4,15 @@
 DGL은 데스크톱과 Android에서 개발을 이어가는 사람을 위한 앱입니다. 첫 화면에서 작업 방식을 선택하면 소개 문구, 예시와 활용법이 함께 바뀝니다.
 
 - **[Manual](https://github.com/jujinkim/dgl-client/blob/main/docs/USAGE.md)**은 tmux 세션을 목록으로 관리하는 기본 모드입니다. PC에서 시작한 빌드를 폰에서 확인하는 과정을 실제 기기별 화면으로 소개합니다.
-- **[ADE (Vibe)](https://github.com/jujinkim/dgl-client/blob/main/docs/VIBE.md)**는 개발 버전의 AI IDE입니다. 앱 메뉴에서는 ‘바이브’로 표시됩니다. 웹의 요청 예시에서 Codex와 Claude Code를 선택하면 구현과 테스트의 예시 변경 사항을 볼 수 있습니다. 웹에서는 모델을 호출하거나 코드를 실행하지 않습니다.
+- **[ADE (Vibe)](https://github.com/jujinkim/dgl-client/blob/main/docs/VIBE.md)**는 개발 버전의 AI IDE입니다. 폴더를 직접 고르거나 열린 tmux 세션의 작업 폴더를 참고해 프로젝트를 추가합니다. 터미널 작업과 CLI 대화는 tmux에 남고 AI 요청은 ADE 채팅에서 새로 시작합니다.
 
 제품 동작은 [클라이언트 0.5.3.460](https://github.com/jujinkim/dgl-client/commit/24e2ae94de1441c055044ba23405f6177d2c36f0)을 기준으로 검토했습니다. 개발 버전 표기는 [공개 배포본](https://github.com/jujinkim/dgl-client/releases)과 대조해 갱신합니다.
 
 ## 사이트 구성
 
 - 영어 `/`, 한국어 `/ko/`. 기본 모드는 Manual입니다. JavaScript가 켜져 있으면 `?mode=ade`로 ADE 예시를 공유할 수 있고 언어를 바꿔도 선택한 모드와 읽던 섹션이 유지됩니다.
-- Astro 정적 사이트, 시스템 글꼴, CSS와 작은 링크 동기화 스크립트. 모드와 코드 예시 전환은 네이티브 라디오 버튼과 CSS로 동작합니다.
+- ADE 화면은 클라이언트 예제 데이터로 캡처했습니다. 언어별로 Android 에뮬레이터 5장과 Linux 데스크톱 7장이 있습니다. 화면을 누르면 원본 PNG가 열립니다. 화살표로 넘기는 기능은 JavaScript를 사용합니다.
+- Astro 정적 사이트입니다. 모드 선택과 오케스트레이션 예시는 네이티브 라디오 버튼과 CSS로 동작합니다. 예시에서 Codex와 Claude Code를 선택하면 구현과 테스트의 변경 사항을 볼 수 있습니다. 웹에서 모델을 호출하거나 코드를 실행하지 않습니다.
 - Android는 Google Play에서, macOS·Linux·Windows는 데스크톱 다운로드 버튼을 통해 GitHub Releases에서 받을 수 있습니다. 다운로드 설정은 `src/data/site.ts`에서 관리합니다.
 - GitHub Star 수는 빌드 시 공개 API 조회. `0`도 표시하며 오류·1.8초 시간 초과 시 숫자 링크만 생략합니다. 브라우저에서는 API를 호출하지 않습니다.
 - 백엔드·회원가입·웹 SSH·자격 증명 수집·분석·광고·결제 없음.
@@ -60,7 +61,7 @@ npx --yes --package=node@22.23.4 -c 'npm ci && npm run check && npm run build &&
 | `src/data/site.ts`                | 브랜드, 경로, 다운로드 상태와 목적지         |
 | `src/data/content.ts`             | 공통 타입의 영어·한국어 검토 콘텐츠          |
 | `src/components/`, `src/layouts/` | 공통 UI, 앱 화면, 메타데이터                 |
-| `public/images/`                  | 첫 화면과 수동 모드의 실제 앱 스크린샷       |
+| `public/images/`                  | Manual과 ADE의 기기별 실제 앱 스크린샷       |
 | `src/lib/stars.ts`                | 빌드 시 GitHub 조회·검증·시간 제한·실패 처리 |
 | `src/styles/`                     | 공통 스타일, 화면 배치, CSS 효과·동작 줄이기 |
 | `tests/`, `scripts/`              | 단위·브라우저·실제 빌드 실패·성능 검증       |

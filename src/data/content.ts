@@ -43,7 +43,7 @@ interface Content {
     removed: string;
     added: string;
   };
-  workflow: { title: string; body: string; switchMode: string; setup: string };
+  workflow: { title: string; body: string; chat: string; setup: string };
   faq: {
     server: string;
     serverAnswer: string;
@@ -71,7 +71,7 @@ export const content: Record<Language, Content> = {
       stars: 'GitHub stars at build time',
       download: 'Download',
       features: 'Features',
-      workflow: 'Switch modes',
+      workflow: 'ADE setup',
     },
     choose: 'How do you want to work?',
     manual: {
@@ -99,16 +99,16 @@ export const content: Record<Language, Content> = {
       build: 'Build from source',
       headline: 'Delegate the fix',
       outcome: 'and the tests.',
-      body: 'Describe the bug in chat. Review and edit the fix on your phone.',
+      body: 'Describe a bug in chat. Review the AI’s changes on your phone.',
       tool: 'AI IDE',
       benefits: [
         {
           title: 'Work in parallel',
-          body: 'Pick a model for each role. The lead agent can split the work. If a task fails, independent tasks keep running.',
+          body: 'Pick a model for each role. If one task fails, independent tasks keep running.',
         },
         {
           title: 'Review on the go',
-          body: 'Open approvals from notifications. Comment on Git diffs and apply isolated changes by task.',
+          body: 'Open approvals from notifications. Comment on Git diffs and apply changes by task.',
         },
       ],
     },
@@ -131,10 +131,10 @@ export const content: Record<Language, Content> = {
       added: 'Added',
     },
     workflow: {
-      title: 'Spotted a bug?',
-      body: 'In the development build, choose “Open in Vibe” from the session menu. Ask for a fix in the same folder while tmux keeps running.',
-      switchMode: 'Use the top-left icon to return to Manual.',
-      setup: 'ADE setup (Korean)',
+      title: 'Add a project in ADE',
+      body: 'Choose a folder, or select “Open in Vibe” on a running tmux session to use its working directory.',
+      chat: 'Terminal work stays in tmux. Start a new request in ADE chat.',
+      setup: 'ADE setup for dev builds (Korean)',
     },
     faq: {
       server: 'Do I need a server?',
@@ -142,7 +142,7 @@ export const content: Record<Language, Content> = {
         'On desktop, choose Local. On Android, add your computer or a server as an SSH host. Install tmux on the host to manage sessions, or psmux on Windows.',
       persistence: 'What if my connection drops?',
       answer:
-        'DaGaLi tries to reconnect and reattach to your running tmux session. A plain SSH shell can lose work. To resume a Vibe chat, sign in to the same host account.',
+        'Manual tries to reattach to your running tmux session. A plain SSH shell can lose work. To resume an ADE chat, sign in to the same host account.',
       agents: 'Can I use my own agents?',
       agentsAnswer:
         'Run Codex or Claude Code in Manual. For ADE, install the Vibe runner and sign in to your agent CLI on the host. Existing CLI conversations stay in the terminal.',
@@ -153,7 +153,7 @@ export const content: Record<Language, Content> = {
     top: 'Get the app ↑',
   },
   ko: {
-    title: 'DaGaLi Client — 터미널 작업과 AI 코딩을 폰에서도 이어가세요',
+    title: 'DaGaLi Client — 폰에서 tmux 세션을 열고 AI에 코딩을 맡기세요',
     description:
       'DaGaLi Client로 PC에서 시작한 빌드를 폰에서 확인하세요. Manual에서 SSH로 tmux 세션을 열거나 개발 버전의 ADE (Vibe)에서 AI에 작업을 맡기고 코드를 검토하세요.',
     socialAlt:
@@ -164,7 +164,7 @@ export const content: Record<Language, Content> = {
       stars: '빌드 시점의 GitHub Star 수',
       download: '다운로드',
       features: '활용법',
-      workflow: '모드 전환',
+      workflow: 'ADE 설정',
     },
     choose: '어떻게 작업할까요?',
     manual: {
@@ -192,16 +192,16 @@ export const content: Record<Language, Content> = {
       build: '빌드 방법',
       headline: '버그 수정과 테스트를',
       outcome: '한 번에 맡기세요.',
-      body: '채팅으로 수정을 맡긴 뒤 폰에서 코드를 검토하고 직접 다듬으세요.',
+      body: '채팅으로 버그를 설명하고 폰에서 AI가 고친 코드를 검토하세요.',
       tool: 'AI IDE',
       benefits: [
         {
           title: '여러 AI로 병렬 작업',
-          body: '역할마다 모델을 골라 일을 나눠 맡기세요. 한 작업이 실패해도 독립적인 작업은 계속됩니다.',
+          body: '역할별로 모델을 고르세요. 한 작업이 실패해도 독립적인 작업은 계속됩니다.',
         },
         {
           title: '폰에서 검토와 승인',
-          body: '알림으로 승인 요청을 열고 Git 변경 사항에 줄별로 의견을 남기세요.',
+          body: '알림에서 승인 요청을 확인하고 Git 변경 사항에 댓글을 남기세요.',
         },
       ],
     },
@@ -215,7 +215,7 @@ export const content: Record<Language, Content> = {
     example: {
       label: '요청 예시',
       orchestration: '에이전트 오케스트레이션',
-      prompt: '검색어 앞뒤 공백을 없애고 테스트도 추가해 줘.',
+      prompt: '검색어 양끝 공백을 지우고 테스트도 짜 줘.',
       implementation: '검색어 공백 제거',
       test: '공백 입력 테스트',
       review: '변경 검토',
@@ -223,22 +223,22 @@ export const content: Record<Language, Content> = {
       added: '추가',
     },
     workflow: {
-      title: '터미널에서 오류를 찾았다면?',
-      body: '개발 버전의 세션 메뉴에서 ‘바이브에서 열기’를 눌러 AI에 수정을 맡기세요. tmux 작업은 계속됩니다.',
-      switchMode: '왼쪽 위 아이콘을 누르면 수동 모드로 돌아갑니다.',
-      setup: 'ADE 설정하기',
+      title: 'ADE 프로젝트 추가',
+      body: '폴더를 고르거나 열린 tmux 세션의 ‘바이브에서 열기’로 작업 폴더를 불러오세요.',
+      chat: '터미널 작업은 tmux에 남습니다. AI 요청은 ADE 채팅에서 새로 시작하세요.',
+      setup: '개발 버전 설정법',
     },
     faq: {
-      server: '서버가 꼭 필요한가요?',
+      server: '서버가 필요한가요?',
       serverAnswer:
         '데스크톱에서는 Local을 선택하세요. Android에서는 내 컴퓨터나 서버를 SSH 호스트로 추가하세요. 세션을 관리하려면 호스트에 tmux(Windows는 psmux)를 설치하세요.',
-      persistence: '연결이 끊기면 작업도 멈추나요?',
+      persistence: '연결이 끊기면 어떻게 되나요?',
       answer:
-        'DaGaLi가 재접속을 시도하고 실행 중인 tmux 세션을 다시 엽니다. 일반 SSH 셸의 작업은 종료될 수 있습니다. 바이브 대화는 같은 호스트 계정에서 이어갈 수 있습니다.',
+        'Manual은 실행 중인 tmux 세션에 다시 연결을 시도합니다. 일반 SSH 셸의 작업은 종료될 수 있습니다. ADE 대화는 같은 호스트 계정에서 다시 열 수 있습니다.',
       agents: '쓰던 AI도 연결되나요?',
       agentsAnswer:
         '수동 모드에서 Codex나 Claude Code를 직접 실행할 수 있습니다. ADE를 쓰려면 호스트에 바이브 실행기를 설치하고 에이전트 CLI에 로그인하세요. 기존 CLI 대화는 터미널에 남습니다.',
-      platforms: '어디서 받을 수 있나요?',
+      platforms: '어디서 받나요?',
       unavailable: '미제공',
       docs: '사용 설명서',
     },

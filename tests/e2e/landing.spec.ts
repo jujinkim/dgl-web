@@ -25,6 +25,11 @@ for (const [language, path] of [
     await expect(page.locator('#workflow')).toContainText(
       language === 'ko' ? '바이브에서 열기' : 'Open in Vibe',
     );
+    await expect(page.locator('#workflow')).toContainText(
+      language === 'ko'
+        ? /tmux 세션.*작업 폴더.*터미널 작업은 tmux에 남습니다.*ADE 채팅에서 새로/s
+        : /tmux session.*working directory.*Terminal work stays in tmux.*new request in ADE chat/s,
+    );
     await expect(page.locator('#workflow .docs-link')).toHaveAttribute(
       'href',
       'https://github.com/jujinkim/dgl-client/blob/main/docs/VIBE.md',
@@ -331,6 +336,11 @@ for (const [language, path] of [
     await page.goto(path);
     await expect(page.locator('h1')).toContainText('DaGaLi Client');
     await page.locator('#mode-ade').check();
+    await expect(page.locator('.ade-preview:visible a')).toHaveAttribute(
+      'href',
+      `/images/ade/${language}/android-chat.png`,
+    );
+    await expect(page.locator('.ade-preview button:visible')).toHaveCount(0);
     await expect(page.locator('.agent-example')).toBeVisible();
     await page.locator('input[value="test"]').check();
     await expect(page.locator('.test-diff')).toBeVisible();
@@ -396,15 +406,68 @@ for (const [language, path] of [
           ratio: 1,
         });
         if (mode === 'ade') {
-          await expect(page.locator('.agent-example')).toBeInViewport({
-            ratio: 1,
-          });
+          await expect(page.locator('.ade-preview:visible img')).toBeInViewport(
+            {
+              ratio: 1,
+            },
+          );
         }
         const text = await page.locator('main').innerText();
         expect(text.replace(/\s/g, '').length).toBeLessThanOrEqual(
           language === 'en' ? 968 : 543,
         );
       }
+    }
+  });
+
+  test(`${language}: ADE loads the chosen device screenshot and links its full-size image`, async ({
+    page,
+  }) => {
+    const requested: string[] = [];
+    page.on('request', (request) => {
+      const { pathname } = new URL(request.url());
+      if (pathname.startsWith('/images/ade/')) requested.push(pathname);
+    });
+    for (const [width, device, screens] of [
+      [360, 'android', ['chat', 'tasks', 'approval', 'diff', 'home']],
+      [
+        1440,
+        'desktop',
+        ['tasks', 'team', 'changes', 'chat', 'plan', 'roles', 'home'],
+      ],
+    ] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(path);
+      requested.length = 0;
+      await page.locator('#mode-ade').check();
+      const preview = page.locator('.ade-preview:visible');
+      await expect(preview).toHaveAttribute('data-device', device);
+      const image = preview.locator('img');
+      const next = preview.locator('[data-step="1"]');
+      for (const [index, screen] of screens.entries()) {
+        if (index) await next.click();
+        const src = `/images/ade/${language}/${device}-${screen}.png`;
+        await expect(preview.locator('a')).toHaveAttribute('href', src);
+        await expect(image).toHaveAttribute('src', src);
+        await image.evaluate((img: HTMLImageElement) => img.decode());
+        await expect(image).toHaveAccessibleName(
+          await preview.locator('strong').innerText(),
+        );
+        await expect(preview.locator('small')).toHaveText(
+          `${index + 1} / ${screens.length}`,
+        );
+        if (!index) expect(requested).toEqual([src]);
+      }
+      await next.press('ArrowRight');
+      await expect(preview.locator('small')).toHaveText(
+        `1 / ${screens.length}`,
+      );
+      await preview.locator('[data-step="-1"]').click();
+      await expect(preview.locator('small')).toHaveText(
+        `${screens.length} / ${screens.length}`,
+      );
+      await page.locator('#mode-manual').check();
+      await expect(preview).toHaveCount(0);
     }
   });
 
